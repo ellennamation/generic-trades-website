@@ -2,8 +2,6 @@
 
 Three sample websites for one fictional company in Lincoln, Nebraska: a painter, a roofer and a general contractor. They share one black, gold and silver design. A switch at the top of every page moves between them.
 
-**See it live:** https://ellennamation.github.io/generic-trades-website/
-
 **Nothing here is a real business.** The company, people, prices, projects and reviews are made up. The Google Reviews panel is a mock-up, the phone number is a placeholder, and the forms do not send anything.
 
 ## What is in it
@@ -59,8 +57,6 @@ npm run dev      # http://localhost:4321
 
 - `SITE_URL`: the full address, such as `https://example.com`
 - `BASE_PATH`: only if the site lives in a sub-folder, such as `/generic-trades-website` on GitHub Pages
-
-Every push to `main` checks, builds and publishes this sample to GitHub Pages (`.github/workflows/deploy.yml`).
 
 ## Photos
 
