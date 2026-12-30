@@ -1,0 +1,23 @@
+---
+import { trades } from '../data/trades/index.ts';
+import { site } from '../data/site.ts';
+import { href } from '../lib/links.ts';
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+---
+<Base title={`${site.brand}: trades website samples`} description="One website design for painters, roofers and general contractors. Pick a trade to see it.">
+  <section class="pick3 on-black">
+    <div class="intro"><h1>One website, three trades</h1><p class="lead">A sample site for a made-up company in Lincoln, Nebraska. Pick a trade here, or use the switch at the top of any page.</p></div>
+    <ul>{trades.map((t) => <li><a href={href(t.id)}><Photo id={t.hero.photo} sizes="(max-width: 860px) 100vw, 34vw" eager max={1100} style={`object-position:${t.hero.focus}`} /><span><b>{t.switchLabel}</b><span>{t.services.slice(0, 3).map((s) => s.name).join(', ')}</span></span></a></li>)}</ul>
+    {site.demo && <p class="small quiet">Fictional company. Reviews, prices, people and projects are made up. Photos are stock from Unsplash.</p>}
+  </section>
+</Base>
+<style>
+  .pick3 { background: var(--black); color: #fff; min-height: calc(100dvh - 66px); padding: clamp(32px, 5vw, 60px) var(--gutter); display: grid; grid-template-rows: auto 1fr auto; gap: 30px; }
+  .pick3 > * { width: 100%; max-width: var(--wide); margin-inline: auto; } .intro { display: grid; gap: 14px; }
+  .pick3 ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; min-height: 380px; }
+  li a { position: relative; display: block; height: 100%; min-height: 230px; overflow: hidden; border-radius: var(--radius); text-decoration: none; }
+  li :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale .4s; } li a:hover :global(img) { scale: 1.04; }
+  li a > span { position: absolute; inset: auto 0 0; display: grid; gap: 3px; padding: 18px 22px; background: var(--gold); color: var(--black); line-height: 1.35; } b { font-size: 1.5rem; font-weight: 760; font-stretch: 110%; }
+  @media (max-width: 860px) { .pick3 ul { grid-template-columns: 1fr; } li a { min-height: 280px; } }
+</style>

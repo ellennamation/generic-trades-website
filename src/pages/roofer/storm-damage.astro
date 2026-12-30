@@ -1,0 +1,51 @@
+---
+import { roofer as t } from '../../data/trades/roofer.ts';
+import { href, tel } from '../../lib/links.ts';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Checklist from '../../components/Checklist.astro';
+import CtaBand from '../../components/CtaBand.astro';
+const items = [
+  { id: 'leak', label: 'Water stains or drips inside', hint: 'Check ceilings, closets and the attic', points: 5, advice: 'Move belongings and catch the water. Call us for a tarp.' },
+  { id: 'missing', label: 'Shingles in the yard or gaps on the roof', points: 4, advice: 'Open spots leak at the next rain, so do not wait on this one.' },
+  { id: 'dents', label: 'Dents in gutters, vents or the AC unit', hint: 'Soft metal shows hail first', points: 2, advice: 'Take photos of the dents with something for scale.' },
+  { id: 'grit', label: 'Piles of black grit at the downspouts', points: 2, advice: 'Grit is the shingle surface. A lot of it at once is worth a look.' },
+  { id: 'size', label: 'Hail about the size of a quarter or larger', hint: 'One inch or more', points: 2, advice: 'Write down the date and time of the storm.' },
+  { id: 'neighbors', label: 'Neighbors are getting new roofs', points: 1, advice: 'Hail falls in narrow bands, so nearby damage is a useful clue.' },
+  { id: 'old', label: 'The roof is over 15 years old', points: 1, advice: 'Older shingles are brittle and bruise more easily.' },
+];
+const verdicts = [
+  { from: 0, title: 'Tick what you can see', text: 'Stay on the ground. You do not need to climb up to do this.' },
+  { from: 1, title: 'Keep an eye on it', text: 'Nothing urgent so far. An inspection is free if you would like to be sure.' },
+  { from: 3, title: 'An inspection makes sense', text: 'These signs often go with damage you cannot see from the ground.' },
+  { from: 5, title: 'Get this looked at soon', text: 'Call us or send the form today. We can tarp first and sort out the rest after.' },
+];
+const steps = [
+  ['Write down the storm', 'Note the date, take photos from the ground and keep any receipts for tarps or cleanup.'],
+  ['Have the roof inspected', 'We photograph every slope and give you the report. If the roof is fine, we say so.'],
+  ['You contact your insurer', 'Only you can open the claim. Have your policy number, storm date and photos ready.'],
+  ['We meet the adjuster', 'We walk the roof together, so nothing gets missed or misread.'],
+  ['You approve the work', 'You see the scope and price in writing, and you pay your deductible. Then we order materials.'],
+];
+---
+<Base t={t} title="Storm damage" path="storm-damage">
+  <PageHead title="Did the last storm hurt your roof?" lead="Hail damage is easy to miss from the driveway. Start with this quick check, then decide." photo="storm-road">
+    <div class="btns"><a class="btn" href={href(t.id, 'quote?service=storm')}>Request a free inspection</a><a class="btn line" href={tel(t.phone)}>Leaking now? Call {t.phone}</a></div>
+  </PageHead>
+  <section class="band"><div class="head"><h2>Check from the ground</h2></div>
+    <Checklist trade="roofer" service="storm" legend="What have you noticed?" items={items} verdicts={verdicts} noteStart="Storm check:" cta="Request a free inspection" />
+  </section>
+  <section class="band on-mist"><div class="head"><h2>How an insurance claim usually goes</h2><p class="lead quiet">Every policy is different. Your insurer decides what is covered.</p></div>
+    <ol>{steps.map(([a, b]) => <li><h3>{a}</h3><p>{b}</p></li>)}</ol>
+  </section>
+  <section class="band on-black"><div class="two">
+    <div><h2>Someone knocked on your door?</h2><p>After big storms, out-of-town crews sell roofs door to door. Take your time and watch for these.</p></div>
+    <ul class="ticks">{['Pressure to sign today', 'An offer to pay or hide your deductible', 'No local address or phone number', 'A large payment before materials arrive', 'A contract that hands over control of your claim'].map((x) => <li>{x}</li>)}</ul>
+  </div></section>
+  <CtaBand t={t} title="Not sure what you are looking at?" text="Send a photo from the ground. We will tell you what we think." service="storm" />
+</Base>
+<style>
+  ol { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; } ol li { padding-top: 16px; border-top: 5px solid var(--gold); } ol p { margin-top: 8px; font-size: 1rem; }
+  .two { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(28px, 6vw, 90px); align-items: center; } .two h2 { margin-bottom: 14px; } .ticks { font-size: 1.12rem; font-weight: 580; }
+  @media (max-width: 960px) { ol, .two { grid-template-columns: 1fr; } }
+</style>

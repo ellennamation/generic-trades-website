@@ -1,0 +1,17 @@
+---
+interface Props { id: string; label: string; type?: string; required?: boolean; autocomplete?: string; hint?: string; missing?: string; options?: (string | [string, string])[]; area?: boolean; placeholder?: string; name?: string | null }
+const { id, label, type = 'text', required = false, autocomplete, hint, missing, options, area, placeholder, name = id } = Astro.props;
+const shared = { id, name: name ?? undefined, required, 'data-missing': missing, 'aria-describedby': `${id}-error${hint ? ` ${id}-hint` : ''}`, class: 'input' };
+---
+<div class="field">
+  <label for={id}>{label}{!required && <span class="quiet"> (optional)</span>}</label>
+  {hint && <span class="hint" id={`${id}-hint`}>{hint}</span>}
+  {options ? (
+    <select {...shared}>
+      <option value="">Choose one</option>
+      {options.map((o) => typeof o === 'string' ? <option>{o}</option> : <option value={o[0]}>{o[1]}</option>)}
+    </select>
+  ) : area ? <textarea {...shared} placeholder={placeholder}></textarea>
+    : <input {...shared} type={type as any} autocomplete={autocomplete as any} inputmode={type === 'tel' ? 'tel' : undefined} placeholder={placeholder} />}
+  <span class="error" id={`${id}-error`} role="alert" hidden></span>
+</div>

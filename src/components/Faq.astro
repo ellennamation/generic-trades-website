@@ -1,0 +1,14 @@
+---
+interface Props { items: { q: string; a: string }[] }
+const { items } = Astro.props;
+---
+<div class="faq">{items.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+<style>
+  details { border-bottom: 1px solid var(--silver); }
+  :global(.on-black) details { border-color: var(--line-dark); }
+  summary { position: relative; list-style: none; cursor: pointer; padding: 17px 44px 17px 0; font-weight: 660; font-size: 1.08rem; line-height: 1.35; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before, summary::after { content: ''; position: absolute; right: 8px; top: 50%; width: 16px; height: 3px; margin-top: -1px; background: var(--gold); transition: rotate .2s; }
+  summary::after { rotate: 90deg; } details[open] summary::after { rotate: 0deg; }
+  p { padding: 0 40px 20px 0; }
+</style>

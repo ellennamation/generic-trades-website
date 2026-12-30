@@ -1,0 +1,50 @@
+---
+import { tradePaths } from '../../data/trades/index.ts';
+import type { Trade } from '../../data/types.ts';
+import { site } from '../../data/site.ts';
+import { towns, townIds } from '../../data/towns.ts';
+import { href, tel } from '../../lib/links.ts';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Field from '../../components/Field.astro';
+export const getStaticPaths = tradePaths;
+interface Props { t: Trade }
+const { t } = Astro.props;
+---
+<Base t={t} title="Contact" path="contact">
+  <PageHead title="Get in touch" lead="Call, email or send a note. For project pricing, the quote form gets you an answer faster."><div class="btns"><a class="btn" href={href(t.id, 'quote')}>Request a quote</a><a class="btn line" href={tel(t.phone)}>Call {t.phone}</a></div></PageHead>
+  <section class="band"><div class="cols">
+    <form id="contact-form" method="post" data-demo={String(site.demo)} data-endpoint={site.formEndpoint}>
+      <h2>Send a message</h2>
+      <input type="hidden" name="trade" value={t.division} />
+      <Field id="c-name" name="name" label="Name" autocomplete="name" required />
+      <Field id="c-email" name="email" label="Email" type="email" autocomplete="email" required />
+      <Field id="c-phone" name="phone" label="Phone" type="tel" autocomplete="tel" />
+      <Field id="c-message" name="message" label="Message" area required />
+      <div class="trap" aria-hidden="true"><label>Leave this empty<input name="company_site" tabindex="-1" autocomplete="off" /></label></div>
+      <div><button class="btn" type="submit">Send message</button></div>
+      <p class="error" data-status role="alert" hidden></p>
+      {site.demo && <p class="demo-note">This is a sample site. The form works, but nothing you enter is sent or saved.</p>}
+    </form>
+    <div id="contact-done" class="on-gold thanks" tabindex="-1" hidden><h2>Message received</h2><p>Thanks for writing. We usually reply within one business day.</p></div>
+    <div class="info">
+      <div><h2>Reach us</h2><p class="big"><a href={tel(t.phone)}>{t.phone}</a></p><p class="wrap"><a href={`mailto:${t.email}`}>{t.email}</a></p><p>{site.city}<br />Visits to the shop by appointment</p></div>
+      <div><h2>Hours</h2><dl>{site.hours.map(([d, h]) => <><dt>{d}</dt><dd>{h}</dd></>)}</dl></div>
+      <div><h2>Service area</h2><p>{townIds.map((id, i) => <>{i > 0 && ', '}<a href={href(t.id, `areas/${id}`)}>{towns[id].name}</a></>)} and nearby.</p></div>
+    </div>
+  </div></section>
+</Base>
+<style>
+  .cols { display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(36px, 6vw, 90px); align-items: start; }
+  form { display: grid; gap: 20px; } .trap { position: absolute; left: -9999px; }
+  .info { display: grid; gap: 34px; } .info h2 { font-size: 1.4rem; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 3px solid var(--gold); }
+  .big { font-size: 1.7rem; font-weight: 740; font-stretch: 108%; } .big a { text-decoration: none; } .wrap { overflow-wrap: anywhere; margin-bottom: 8px; }
+  dl { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 6px 26px; } dd { font-weight: 600; }
+  .thanks { padding: 36px; border-radius: var(--radius); display: grid; gap: 10px; }
+  @media (max-width: 860px) { .cols { grid-template-columns: 1fr; } }
+</style>
+<script>
+  import { showDone, wireForm } from '../../lib/forms.ts';
+  const form = document.getElementById('contact-form') as HTMLFormElement, done = document.getElementById('contact-done')!;
+  wireForm(form, { done: () => { showDone(form, done); } });
+</script>

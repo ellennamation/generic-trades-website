@@ -1,0 +1,50 @@
+---
+import { contractor as t } from '../../data/trades/contractor.ts';
+import { href } from '../../lib/links.ts';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import CtaBand from '../../components/CtaBand.astro';
+/** [phase, first week, number of weeks, crew is in your home] */
+type Phase = [name: string, start: number, weeks: number, home: boolean];
+const plans: { id: string; name: string; service: string; tip: string; phases: Phase[] }[] = [
+  { id: 'kitchen', name: 'Kitchen', service: 'kitchens', tip: 'Cabinets set the pace. Ordering before demo keeps your kitchen out of service for as little time as possible.', phases: [['Design and pricing', 1, 5, false], ['Permits and ordering', 6, 8, false], ['Demo and rough-in', 14, 2, true], ['Inspections and drywall', 16, 2, true], ['Cabinets, counters and tile', 18, 4, true], ['Final details and walk-through', 22, 1, true]] },
+  { id: 'bath', name: 'Bathroom', service: 'baths', tip: 'Glass is measured after the tile is up, so the shower door arrives last. If you have a second bathroom, this one is easy to live through.', phases: [['Design and pricing', 1, 3, false], ['Permits and ordering', 4, 5, false], ['Demo and rough-in', 9, 1, true], ['Waterproofing and tile', 10, 2, true], ['Vanity, fixtures and paint', 12, 1, true], ['Shower glass and walk-through', 13, 1, true]] },
+  { id: 'basement', name: 'Basement', service: 'basements', tip: 'Most of the noise and dust stays downstairs, so families usually carry on as normal.', phases: [['Moisture check and design', 1, 3, false], ['Permits and ordering', 4, 3, false], ['Framing and egress window', 7, 2, true], ['Wiring, plumbing and inspections', 9, 2, true], ['Drywall and paint', 11, 3, true], ['Floors, trim and walk-through', 14, 3, true]] },
+  { id: 'addition', name: 'Addition', service: 'additions', tip: 'We keep the wall to your house closed until the new space is dry. Weather matters most during foundation and framing.', phases: [['Design and engineering', 1, 8, false], ['Permits and ordering', 9, 5, false], ['Foundation', 14, 3, true], ['Framing, roof and windows', 17, 5, true], ['Wiring, plumbing and drywall', 22, 5, true], ['Finishes and walk-through', 27, 5, true]] },
+  { id: 'deck', name: 'Deck', service: 'outdoor', tip: 'Start talking in winter if you want to eat outside by Memorial Day.', phases: [['Design and pricing', 1, 2, false], ['Permits and ordering', 3, 3, false], ['Footings and inspection', 6, 1, true], ['Framing and decking', 7, 1, true], ['Rails, stairs and walk-through', 8, 1, true]] },
+].map((p) => p as typeof p & { phases: Phase[] });
+---
+<Base t={t} title="Project timeline" path="timeline">
+  <PageHead title="How long will you live with the dust?" lead="Pick a project to see a typical schedule. Much of it happens before anyone swings a hammer." />
+  <section class="band"><div class="tl">
+    <fieldset class="field"><legend class="legend">Project</legend><div class="pick">{plans.map((p, i) => <label><input type="radio" name="plan" value={p.id} checked={!i} /><span>{p.name}</span></label>)}</div></fieldset>
+    {plans.map((p, i) => {
+      const total = Math.max(...p.phases.map((x) => x[1] + x[2] - 1));
+      const home = p.phases.filter((x) => x[3]).reduce((n, x) => n + x[2], 0);
+      return (
+        <div class="plan" data-plan={p.id} hidden={i > 0}>
+          <div class="sum"><p><strong>{total} weeks</strong> from first sketch to walk-through</p><p class="gold"><strong>{home} weeks</strong> with a crew at your home</p></div>
+          <ol>{p.phases.map(([n, s, w, h]) => <li><b>{n}</b><span class="track"><span class:list={{ h }} style={`left:${((s - 1) / total) * 100}%;width:${(w / total) * 100}%`}></span></span><span class="wk">{w === 1 ? `Week ${s}` : `Weeks ${s} to ${s + w - 1}`}</span></li>)}</ol>
+          <p class="lead">{p.tip}</p>
+          <a class="btn" href={href(t.id, `quote?service=${p.service}`)}>Request a quote for a {p.name.toLowerCase()}</a>
+        </div>);
+    })}
+    <p class="quiet small">Silver bars are planning. Gold bars are work at your home. Typical sample schedules; yours will be written into your contract.</p>
+  </div></section>
+  <section class="band on-mist"><div class="head"><h2>What keeps a project on schedule</h2></div><ul class="keys">{[['Decisions made early', 'Tile, faucets and lights picked before demo starts.'], ['Slow items ordered first', 'Cabinets, windows and special doors can take weeks.'], ['Changes in writing', 'You see the cost and the extra days before you say yes.'], ['An update every Friday', 'What got done, what is next and what we need from you.']].map(([a, b]) => <li><h3>{a}</h3><p>{b}</p></li>)}</ul></section>
+  <CtaBand t={t} title="Have a date in mind?" text="Tell us when you would like to be done, and we will work backwards from there." />
+</Base>
+<style>
+  .tl, .plan { display: grid; gap: 28px; justify-items: stretch; } .plan > .btn { justify-self: start; }
+  .sum { display: grid; grid-template-columns: 1fr 1fr; } .sum p { padding: 20px 24px; background: linear-gradient(180deg, #dadde1, #c3c8ce); max-width: none; } .sum .gold { background: var(--gold); } .sum strong { display: block; font-size: clamp(1.8rem, 1.2rem + 2vw, 2.7rem); font-weight: 780; font-stretch: 110%; line-height: 1.1; }
+  ol li { display: grid; grid-template-columns: 250px 1fr 130px; gap: 20px; align-items: center; min-height: 54px; border-bottom: 1px solid var(--mist); } ol b { font-weight: 640; line-height: 1.3; } .wk { text-align: right; color: var(--silver-ink); }
+  .track { position: relative; height: 26px; background: var(--mist); border-radius: 3px; } .track span { position: absolute; inset-block: 0; background: #9aa1a9; border-radius: 3px; } .track .h { background: var(--gold); }
+  .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; } .keys p { margin-top: 6px; }
+  @media (max-width: 860px) { ol li { grid-template-columns: 1fr auto; gap: 6px 14px; padding: 12px 0; } .track { grid-row: 2; grid-column: 1 / -1; } .keys { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .sum, .keys { grid-template-columns: 1fr; } }
+</style>
+<script>
+  document.querySelectorAll<HTMLInputElement>('[name=plan]').forEach((r) => r.addEventListener('change', () => {
+    document.querySelectorAll<HTMLElement>('[data-plan]').forEach((p) => { p.hidden = p.dataset.plan !== r.value; });
+  }));
+</script>

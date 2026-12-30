@@ -1,0 +1,56 @@
+---
+/** Tick what applies, get plain advice, carry it to the quote form. Used for storm damage and accessible living. */
+import type { TradeId } from '../data/types.ts';
+import { href } from '../lib/links.ts';
+export interface Item { id: string; label: string; hint?: string; points: number; advice: string }
+export interface Verdict { from: number; title: string; text: string }
+interface Props { trade: TradeId; service: string; legend: string; items: Item[]; verdicts: Verdict[]; noteStart: string; cta: string }
+const { trade, service, legend, items, verdicts, noteStart, cta } = Astro.props;
+---
+<div class="check" data-trade={trade} data-service={service} data-start={noteStart} data-next={href(trade, 'quote')}>
+  <fieldset>
+    <legend class="legend">{legend}</legend>
+    <ul>{items.map((i) => <li><label><input type="checkbox" value={i.id} data-points={i.points} data-advice={i.advice} data-label={i.label} /><span class="box" aria-hidden="true"></span><span><b>{i.label}</b>{i.hint && <small>{i.hint}</small>}</span></label></li>)}</ul>
+  </fieldset>
+  <aside class="on-black">
+    <div aria-live="polite"><h3 data-title>{verdicts[0]!.title}</h3><p data-text>{verdicts[0]!.text}</p></div>
+    <ul class="ticks" data-list></ul>
+    <button type="button" class="btn wide">{cta}</button>
+  </aside>
+  <script type="application/json" is:inline set:html={JSON.stringify(verdicts).replace(/</g, '\\u003c')} />
+</div>
+<style>
+  .check { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr); gap: clamp(26px, 4vw, 56px); align-items: start; }
+  .legend { font-size: 1.1rem; margin-bottom: 8px; }
+  li label { position: relative; display: grid; grid-template-columns: 30px 1fr; gap: 14px; padding: 15px 4px; border-bottom: 1px solid var(--silver); cursor: pointer; }
+  li label:hover { background: #fff8e2; }
+  input { position: absolute; opacity: 0; }
+  .box { width: 28px; height: 28px; border: 2px solid var(--black); border-radius: var(--radius); background: #fff; position: relative; margin-top: 1px; }
+  input:checked + .box { background: var(--gold); }
+  input:checked + .box::after { content: ''; position: absolute; left: 5px; top: 5px; width: 14px; height: 8px; border: solid var(--black); border-width: 0 0 3px 3px; transform: rotate(-45deg); }
+  input:focus-visible + .box { outline: 3px solid var(--gold); outline-offset: 3px; }
+  b { display: block; font-weight: 640; line-height: 1.35; } small { font-size: .93rem; color: var(--silver-ink); }
+  aside { position: sticky; top: 104px; display: grid; gap: 18px; padding: clamp(22px, 3vw, 34px); border-radius: var(--radius); }
+  aside h3 { font-size: 1.55rem; margin-bottom: 8px; }
+  .ticks:empty { display: none; }
+  @media (max-width: 860px) { .check { grid-template-columns: 1fr; } aside { position: static; } }
+</style>
+<script>
+  import { save } from '../lib/handoff.ts';
+  document.querySelectorAll<HTMLElement>('.check').forEach((root) => {
+    const verdicts: { from: number; title: string; text: string }[] = JSON.parse(root.querySelector('script')!.textContent!);
+    const ticked = () => [...root.querySelectorAll<HTMLInputElement>('input:checked')];
+    root.addEventListener('change', () => {
+      const on = ticked(), points = on.reduce((n, i) => n + Number(i.dataset.points), 0);
+      const v = verdicts.filter((x) => points >= x.from).at(-1)!;
+      root.querySelector('[data-title]')!.textContent = v.title;
+      root.querySelector('[data-text]')!.textContent = v.text;
+      root.querySelector('[data-list]')!.replaceChildren(...on.map((i) => { const li = document.createElement('li'); li.textContent = i.dataset.advice!; return li; }));
+    });
+    root.querySelector('aside button')!.addEventListener('click', () => {
+      const labels = ticked().map((i) => i.dataset.label);
+      save({ trade: root.dataset.trade!, service: root.dataset.service, note: labels.length ? `${root.dataset.start} ${labels.join('; ')}.` : undefined });
+      location.href = root.dataset.next!;
+    });
+  });
+</script>

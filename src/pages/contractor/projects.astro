@@ -1,0 +1,40 @@
+---
+import { site } from '../../data/site.ts';
+import { contractor as t } from '../../data/trades/contractor.ts';
+import type { PhotoId } from '../../data/photos.ts';
+import { href } from '../../lib/links.ts';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Photo from '../../components/Photo.astro';
+import CtaBand from '../../components/CtaBand.astro';
+const projects: { id: string; name: string; photo: PhotoId; service: string; facts: [string, string][]; parts: [string, string][] }[] = [
+  { id: 'walnut-kitchen', name: 'A kitchen that stopped being a hallway', photo: 'kitchen-island', service: 'kitchens',
+    facts: [['Where', 'South Lincoln'], ['Size', '210 sq ft'], ['On site', '8 weeks'], ['Budget range', '$75,000 to $100,000']],
+    parts: [['The problem', 'The path from the garage to the living room ran straight through the cooking area. Two people could not work in it at once.'], ['The plan', 'We kept the plumbing wall, turned the island and moved the walkway outside the work zone. Cabinets were ordered seven weeks before demo.'], ['The result', 'Seating for four, twice the counter space and a clear path to the back door. The family was without a sink for five weeks.'], ['What we would do again', 'Order the cabinets first. It took three weeks off the time the house was torn up.']] },
+  { id: 'daylight-basement', name: 'A basement people choose to sit in', photo: 'basement-stairs', service: 'basements',
+    facts: [['Where', 'Waverly'], ['Size', '900 sq ft'], ['On site', '10 weeks'], ['Budget range', '$60,000 to $80,000']],
+    parts: [['The problem', 'An unfinished basement with one small window, a low duct and nowhere quiet to work.'], ['The plan', 'We tested for moisture first, moved the duct tight to a beam and opened the stairs so light could reach the bottom.'], ['The result', 'A desk nook, a family room and a storage wall that hides the mechanicals but keeps every shutoff in reach.'], ['What we would do again', 'Open the stair rail. It cost little and changed how the whole floor feels.']] },
+  { id: 'deck-pergola', name: 'A backyard with some shade', photo: 'deck-house', service: 'outdoor',
+    facts: [['Where', 'Near Eagle'], ['Size', '480 sq ft'], ['On site', '3 weeks'], ['Budget range', '$25,000 to $40,000']],
+    parts: [['The problem', 'The back of the house faces west with no trees. The old deck was too hot to stand on by four in the afternoon.'], ['The plan', 'New footings below frost depth, wide stairs to the yard and a pergola placed for the late-day sun.'], ['The result', 'Room for a long table, and shade when they need it. The stairs double as seats when company comes.'], ['What we would do again', 'Mark the shade line on the grass at 5 pm before setting the posts.']] },
+];
+---
+<Base t={t} title="Projects" path="projects">
+  <PageHead title="Three projects, start to finish" lead="What was wrong, what we planned, how long it took and what we learned."><div class="btns"><a class="btn" href={href(t.id, 'quote')}>Request a quote</a><a class="btn line" href={href(t.id, 'gallery')}>See more photos</a></div></PageHead>
+  {projects.map((p, i) => (
+    <section class:list={['band', { 'on-mist': i % 2 }]} id={p.id}>
+      <div class="proj">
+        <div class="pic"><Photo id={p.photo} max={1600} sizes="(max-width: 900px) 100vw, 60vw" /><dl>{p.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
+        <div class="txt"><h2>{p.name}</h2>{p.parts.map(([k, v]) => <div><h3>{k}</h3><p>{v}</p></div>)}<a class="btn" href={href(t.id, `quote?service=${p.service}`)}>Plan something like this</a></div>
+      </div>
+    </section>))}
+  {site.demo && <section class="band tight"><p class="demo-note">Sample projects written for this demo site.</p></section>}
+  <CtaBand t={t} title="What is not working at your place?" text="Tell us the problem. You do not need to have the solution yet." />
+</Base>
+<style>
+  .proj { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(28px, 5vw, 70px); align-items: start; } .pic { position: sticky; top: 104px; }
+  .pic :global(img) { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius) var(--radius) 0 0; }
+  dl { display: grid; grid-template-columns: repeat(4, auto); gap: 10px 22px; padding: 18px 22px; background: var(--gold); border-radius: 0 0 var(--radius) var(--radius); } dt { font-size: .92rem; } dd { font-weight: 720; line-height: 1.3; }
+  .txt { display: grid; gap: 20px; justify-items: start; } .txt h3 { margin-bottom: 4px; }
+  @media (max-width: 900px) { .proj { grid-template-columns: 1fr; } .pic { position: static; } dl { grid-template-columns: 1fr 1fr; } }
+</style>

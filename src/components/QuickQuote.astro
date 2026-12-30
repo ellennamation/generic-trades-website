@@ -1,0 +1,31 @@
+---
+/** Short form in the hero. Hands its answers to the full quote page without putting them in the URL. */
+import type { Trade } from '../data/types.ts';
+import { href } from '../lib/links.ts';
+import Field from './Field.astro';
+interface Props { t: Trade }
+const { t } = Astro.props;
+---
+<form class="quick on-gold" data-trade={t.id} data-next={href(t.id, 'quote')}>
+  <h2>Request a free quote</h2>
+  <Field id="q-name" name={null} label="Name" autocomplete="name" required />
+  <Field id="q-phone" name={null} label="Phone" type="tel" autocomplete="tel" required />
+  <Field id="q-service" name={null} label="What do you need?" options={t.services.map((s) => [s.id, s.name] as [string, string])} required missing="Pick the closest one." />
+  <button class="btn dark wide">Continue to my quote</button>
+  <p class="small">Next, you can add details and photos.</p>
+</form>
+<style>
+  .quick { display: grid; gap: 15px; padding: clamp(22px, 2.6vw, 32px); border-radius: var(--radius); color: var(--black); }
+  h2 { font-size: 1.55rem; }
+  .quick :global(.input) { border-color: var(--black); }
+</style>
+<script>
+  import { save } from '../lib/handoff.ts';
+  const form = document.querySelector<HTMLFormElement>('.quick');
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = (id: string) => (document.getElementById(id) as HTMLInputElement).value.trim();
+    save({ trade: form.dataset.trade!, name: v('q-name'), phone: v('q-phone'), service: v('q-service') });
+    location.href = form.dataset.next!;
+  });
+</script>

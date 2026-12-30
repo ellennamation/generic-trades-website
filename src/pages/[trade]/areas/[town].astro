@@ -1,0 +1,40 @@
+---
+import { trades } from '../../../data/trades/index.ts';
+import type { Trade } from '../../../data/types.ts';
+import { towns, townIds, type TownId } from '../../../data/towns.ts';
+import { href } from '../../../lib/links.ts';
+import Base from '../../../layouts/Base.astro';
+import PageHead from '../../../components/PageHead.astro';
+import Photo from '../../../components/Photo.astro';
+import ReviewCard from '../../../components/ReviewCard.astro';
+import CtaBand from '../../../components/CtaBand.astro';
+export function getStaticPaths() { return trades.flatMap((t) => townIds.map((id) => ({ params: { trade: t.id, town: id }, props: { t, id } }))); }
+interface Props { t: Trade; id: TownId }
+const { t, id } = Astro.props;
+const w = towns[id], n = townIds.indexOf(id);
+const job = t.gallery.find((g) => g.town.includes(w.name)) ?? t.gallery[n % t.gallery.length]!;
+const local = job.town.includes(w.name);
+const reviews = [0, 1].map((i) => t.reviews[(n + i * 3) % t.reviews.length]!);
+const nearby = townIds.filter((x) => x !== id).sort((a, b) => Math.abs(towns[a].miles - w.miles) - Math.abs(towns[b].miles - w.miles)).slice(0, 4);
+const What = t.kind[0]!.toUpperCase() + t.kind.slice(1);
+---
+<Base t={t} title={`${What} in ${w.name}, NE`} description={`${t.towns[id]} Request a free quote from ${t.division.toLowerCase()} specialists serving ${w.name}, Nebraska.`} path={`areas/${id}`}>
+  <PageHead title={`${What} in ${w.name}, Nebraska`} lead={t.towns[id]}><div class="btns"><a class="btn" href={href(t.id, 'quote')}>Request a quote in {w.name}</a></div></PageHead>
+  <section class="band"><div class="cols">
+    <figure><Photo id={job.photo} max={1100} /><figcaption class="quiet">{job.title}{local ? `, ${job.town}` : ''}</figcaption></figure>
+    <div><h2>Working in {w.name}</h2><p>{w.note}</p>
+      <dl><dt>County</dt><dd>{w.county}</dd><dt>From our shop</dt><dd>{w.miles ? `About ${w.miles} miles` : 'We are already here'}</dd></dl>
+      <h3>Popular here</h3><ul class="links">{t.services.map((s) => <li><a href={href(t.id, `services#${s.id}`)}>{s.name}</a></li>)}</ul></div>
+  </div></section>
+  <section class="band on-mist"><div class="head split"><h2>Recent reviews</h2><a class="more" href={href(t.id, 'reviews')}>All reviews</a></div><div class="two">{reviews.map((r, i) => <ReviewCard r={r} t={t} index={i} />)}</div></section>
+  <section class="band tight"><h2 class="near">Also nearby</h2><ul class="links">{nearby.map((x) => <li><a href={href(t.id, `areas/${x}`)}>{towns[x].name}</a></li>)}<li><a href={href(t.id, 'areas')}>All towns</a></li></ul></section>
+  <CtaBand t={t} title={`Planning something in ${w.name}?`} />
+</Base>
+<style>
+  .cols { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(28px, 5vw, 76px); align-items: center; } .cols > div { display: grid; gap: 16px; }
+  figure :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); } figcaption { padding-top: 8px; font-size: .94rem; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 24px; } dt { color: var(--silver-ink); } dd { font-weight: 640; }
+  .links { display: flex; flex-wrap: wrap; gap: 2px 26px; } .links a { display: inline-flex; min-height: 44px; align-items: center; font-weight: 600; text-decoration-color: var(--gold); text-decoration-thickness: 2px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .near { font-size: 1.4rem; margin-bottom: 6px; }
+  @media (max-width: 800px) { .cols, .two { grid-template-columns: 1fr; } }
+</style>

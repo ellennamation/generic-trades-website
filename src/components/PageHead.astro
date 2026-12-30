@@ -1,0 +1,10 @@
+---
+import type { PhotoId } from '../data/photos.ts';
+import Photo from './Photo.astro';
+interface Props { title: string; lead?: string; photo?: PhotoId }
+const { title, lead, photo } = Astro.props;
+---
+<section class:list={['pagehead', { photo }]}>
+  {photo && <Photo id={photo} sizes="100vw" eager alt="" max={2000} />}
+  <div><h1>{title}</h1>{lead && <p class="lead">{lead}</p>}<slot /></div>
+</section>

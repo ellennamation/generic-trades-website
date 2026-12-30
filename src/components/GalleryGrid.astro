@@ -1,0 +1,76 @@
+---
+import { getImage } from 'astro:assets';
+import type { Trade } from '../data/types.ts';
+import { photoFile, photos } from '../data/photos.ts';
+import { href } from '../lib/links.ts';
+import Photo from './Photo.astro';
+interface Props { t: Trade; limit?: number; filters?: boolean }
+const { t, limit, filters = false } = Astro.props;
+const items = await Promise.all(t.gallery.slice(0, limit).map(async (g) => ({ ...g, full: (await getImage({ src: photoFile(g.photo), width: 1600, format: 'webp', quality: 76 })).src })));
+const cats = [...new Set(items.map((g) => g.cat))];
+---
+<div class="gal" class:list={{ mosaic: !filters }}>
+  {filters && <fieldset class="filters"><legend class="sr">Filter projects</legend><div class="pick">
+    {['All', ...cats].map((c, i) => <label><input type="radio" name="gallery-filter" value={c} checked={i === 0} /><span>{c}</span></label>)}
+  </div></fieldset>}
+  <ul>
+    {items.map((g) => (
+      <li data-cat={g.cat}><a href={g.full} data-title={g.title} data-town={g.town} data-alt={photos[g.photo].alt}>
+        <Photo id={g.photo} sizes="(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 640px" max={1100} />
+        <span class="cap"><b>{g.title}</b><span>{g.cat}, {g.town}</span></span>
+      </a></li>
+    ))}
+  </ul>
+  <dialog aria-label="Project photo">
+    <figure><img alt="" /><figcaption><b data-t></b><span data-c></span></figcaption></figure>
+    <div class="ctl">
+      <button type="button" class="btn line" data-go="-1">Previous</button><button type="button" class="btn line" data-go="1">Next</button>
+      <a class="btn" href={href(t.id, 'quote')}>Request a quote</a><button type="button" class="btn line" data-close>Close</button>
+    </div>
+  </dialog>
+</div>
+<style>
+  .gal { display: grid; gap: 26px; }
+  .gal > ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  li a { position: relative; display: block; height: 100%; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius); background: var(--black); color: #fff; text-decoration: none; }
+  li :global(img) { width: 100%; height: 100%; object-fit: cover; transition: scale .4s; }
+  li a:hover :global(img) { scale: 1.035; }
+  .cap { position: absolute; inset: auto 0 0; display: grid; padding: 54px 18px 15px; background: linear-gradient(transparent, rgb(12 12 13 / .88) 62%); line-height: 1.35; }
+  .cap b { font-weight: 700; font-size: 1.08rem; } .cap span { color: #e2e5e8; font-size: .94rem; }
+  .mosaic > ul { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 270px; }
+  .mosaic li a { aspect-ratio: auto; }
+  .mosaic li:nth-child(1), .mosaic li:nth-child(6) { grid-column: span 2; }
+  .mosaic li:nth-child(1) { grid-row: span 2; }
+  .mosaic li:nth-child(2) { grid-column: span 2; }
+  .mosaic li:nth-child(5), .mosaic li:nth-child(6) { grid-column: span 2; }
+  dialog { width: min(1180px, 94vw); max-width: none; max-height: 94dvh; padding: 0; border: 0; border-radius: var(--radius); background: var(--black); color: #fff; }
+  dialog::backdrop { background: rgb(12 12 13 / .86); }
+  figure img { width: 100%; max-height: 72dvh; object-fit: contain; background: #000; }
+  figcaption { display: grid; padding: 16px 20px 0; } figcaption b { font-size: 1.2rem; } figcaption span { color: var(--silver); }
+  .ctl { display: flex; flex-wrap: wrap; gap: 10px; padding: 16px 20px 20px; }
+  .ctl [data-close] { margin-left: auto; }
+  @media (max-width: 1000px) { .gal > ul, .mosaic > ul { grid-template-columns: 1fr 1fr; grid-auto-rows: auto; } .mosaic li:nth-child(n) { grid-column: auto; grid-row: auto; } .mosaic li a { aspect-ratio: 4 / 3; } }
+  @media (max-width: 560px) { .gal > ul, .mosaic > ul { grid-template-columns: 1fr; } .ctl .btn { flex: 1 1 40%; } .ctl [data-close] { margin: 0; } }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('.gal').forEach((root) => {
+    const dialog = root.querySelector('dialog')!, img = dialog.querySelector('img')!;
+    const links = () => [...root.querySelectorAll<HTMLAnchorElement>('li:not([hidden]) > a')];
+    let at = 0;
+    const show = (i: number) => {
+      const all = links(); at = (i + all.length) % all.length; const a = all[at]!;
+      img.src = a.href; img.alt = a.dataset.alt!;
+      dialog.querySelector('[data-t]')!.textContent = a.dataset.title!;
+      dialog.querySelector('[data-c]')!.textContent = `${a.dataset.town} (${at + 1} of ${all.length})`;
+      dialog.querySelectorAll<HTMLElement>('[data-go]').forEach((b) => { b.hidden = all.length < 2; });
+    };
+    root.querySelectorAll('li > a').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); show(links().indexOf(a as HTMLAnchorElement)); dialog.showModal(); }));
+    dialog.querySelectorAll<HTMLElement>('[data-go]').forEach((b) => b.addEventListener('click', () => show(at + Number(b.dataset.go))));
+    dialog.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') show(at + 1); if (e.key === 'ArrowLeft') show(at - 1); });
+    dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+    root.querySelectorAll<HTMLInputElement>('[name=gallery-filter]').forEach((r) => r.addEventListener('change', () => {
+      root.querySelectorAll<HTMLElement>('li[data-cat]').forEach((li) => { li.hidden = r.value !== 'All' && li.dataset.cat !== r.value; });
+    }));
+  });
+</script>

@@ -1,0 +1,38 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '../styles/global.css';
+import { site } from '../data/site.ts';
+import type { Trade } from '../data/types.ts';
+import Switcher from '../components/Switcher.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+interface Props { title: string; description?: string; t?: Trade; path?: string }
+const { title, t, path = '', description = t?.metaDescription ?? '' } = Astro.props;
+const full = t ? `${title} | ${site.brand} ${t.division}` : title;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    {site.demo && <meta name="robots" content="noindex" />}
+    <meta property="og:title" content={full} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#0c0c0d" />
+    <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Switcher current={t?.id} path={path} />
+    {t && <Header t={t} path={path} />}
+    <main id="main"><slot /></main>
+    {t && <Footer t={t} />}
+  </body>
+</html>
+<style>
+  .skip { position: absolute; left: 12px; top: -80px; z-index: 50; background: var(--gold); padding: 12px 18px; font-weight: 700; }
+  .skip:focus { top: 12px; }
+</style>

@@ -1,0 +1,64 @@
+---
+import { painter as t } from '../../data/trades/painter.ts';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import CtaBand from '../../components/CtaBand.astro';
+const sheens = [
+  { id: 'Flat', shine: 0, good: 'Hides dents and seams', watch: 'Marks when scrubbed' },
+  { id: 'Matte', shine: .14, good: 'Soft look, light wiping is fine', watch: 'Not for splash zones' },
+  { id: 'Eggshell', shine: .3, good: 'A little glow, easy to live with', watch: 'Shows heavy patching' },
+  { id: 'Satin', shine: .52, good: 'Wipes clean again and again', watch: 'Shows roller marks if rushed' },
+  { id: 'Semi-gloss', shine: .85, good: 'Tough, great on trim and doors', watch: 'Shows every dent' },
+];
+const rooms = [
+  { id: 'living', name: 'Living room', ceiling: 'Flat', walls: 'Matte', trim: 'Semi-gloss', why: 'Big walls and big windows show every bump, so matte is the kindest choice. If you have young kids, move up to eggshell.' },
+  { id: 'bedroom', name: 'Bedroom', ceiling: 'Flat', walls: 'Matte', trim: 'Semi-gloss', why: 'Low traffic and soft light. Matte looks rich, especially in deep colors.' },
+  { id: 'kids', name: 'Kids\u2019 room', ceiling: 'Flat', walls: 'Eggshell', trim: 'Semi-gloss', why: 'Eggshell takes a damp cloth without going shiny in the spots you scrub.' },
+  { id: 'kitchen', name: 'Kitchen', ceiling: 'Matte', walls: 'Satin', trim: 'Semi-gloss', why: 'Steam and splatter call for something you can wash. Satin holds up without looking like plastic.' },
+  { id: 'bath', name: 'Bathroom', ceiling: 'Satin', walls: 'Satin', trim: 'Semi-gloss', why: 'Moisture is the problem here, so the ceiling gets a washable finish too. A working fan matters just as much.' },
+  { id: 'hall', name: 'Hall and stairs', ceiling: 'Flat', walls: 'Satin', trim: 'Semi-gloss', why: 'Hands, bags and dogs. Satin cleans up best where people brush past.' },
+];
+const first = rooms[0]!;
+const shine = Object.fromEntries(sheens.map((s) => [s.id, s.shine]));
+---
+<Base t={t} title="Finish guide" path="finish-guide">
+  <PageHead title="Which finish goes in which room?" lead="Shinier paint is easier to wash and shows more flaws. Pick a room to see the balance we would strike." />
+  <section class="band"><div class="guide">
+    <div class="side">
+      <fieldset class="field"><legend class="legend">Room</legend><div class="pick">{rooms.map((r, i) => <label><input type="radio" name="room" value={r.id} checked={!i} /><span>{r.name}</span></label>)}</div></fieldset>
+      <p class="lead" id="why" aria-live="polite">{first.why}</p>
+    </div>
+    <div class="room" id="room">
+      <div data-part="ceiling" style={`--s:${shine[first.ceiling]}`}><span>Ceiling</span><b>{first.ceiling}</b></div>
+      <div data-part="walls" style={`--s:${shine[first.walls]}`}><span>Walls</span><b>{first.walls}</b></div>
+      <div data-part="trim" style={`--s:${shine[first.trim]}`}><span>Trim and doors</span><b>{first.trim}</b></div>
+    </div>
+  </div></section>
+  <section class="band on-mist"><div class="head"><h2>The five finishes, from soft to shiny</h2></div>
+    <ul class="sheens">{sheens.map((s) => <li><div class="sw" style={`--s:${s.shine}`}></div><h3>{s.id}</h3><p>{s.good}</p><p class="quiet">{s.watch}</p></li>)}</ul>
+  </section>
+  <CtaBand t={t} title="Want to see it on your own wall?" text="We bring samples to the walk-through and can brush a test patch before you decide." service="interior" />
+  <script type="application/json" id="rooms" is:inline set:html={JSON.stringify({ rooms, shine })} />
+</Base>
+<style>
+  .guide { display: grid; grid-template-columns: 1fr 1.25fr; gap: clamp(28px, 5vw, 72px); align-items: center; } .side { display: grid; gap: 26px; }
+  .room { display: grid; grid-template-rows: 96px 260px 78px; border: 10px solid var(--black); border-radius: var(--radius); overflow: hidden; }
+  .room > div { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 24px; background: var(--c); }
+  .room > div::before, .sw::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: var(--s); transition: opacity .35s; background: linear-gradient(112deg, transparent 28%, rgb(255 255 255 / .85) 44%, rgb(255 255 255 / .2) 52%, rgb(255 255 255 / .6) 58%, transparent 74%); }
+  .room b { font-size: clamp(1.3rem, 1rem + 1.4vw, 2rem); font-weight: 760; font-stretch: 110%; } .room span { font-weight: 600; }
+  [data-part=ceiling] { --c: #d8dce0; } [data-part=walls] { --c: #d39d17; } [data-part=trim] { --c: #aeb5bc; border-top: 5px solid var(--black); }
+  .sheens { display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px; } .sw { position: relative; isolation: isolate; aspect-ratio: 1; margin-bottom: 14px; background: #2a2c2f; border-radius: var(--radius); overflow: hidden; } .sheens p { font-size: 1rem; margin-top: 5px; }
+  @media (max-width: 860px) { .guide { grid-template-columns: 1fr; } .sheens { grid-template-columns: 1fr; gap: 16px; } .sheens li { display: grid; grid-template-columns: 104px 1fr; column-gap: 18px; align-content: center; } .sw { grid-row: span 3; margin: 0; } }
+</style>
+<script>
+  type Room = { id: string; why: string } & Record<'ceiling' | 'walls' | 'trim', string>;
+  const { rooms, shine }: { rooms: Room[]; shine: Record<string, number> } = JSON.parse(document.getElementById('rooms')!.textContent!);
+  document.querySelectorAll<HTMLInputElement>('[name=room]').forEach((i) => i.addEventListener('change', () => {
+    const r = rooms.find((x) => x.id === i.value)!;
+    document.getElementById('why')!.textContent = r.why;
+    for (const part of ['ceiling', 'walls', 'trim'] as const) {
+      const el = document.querySelector<HTMLElement>(`[data-part=${part}]`)!;
+      el.style.setProperty('--s', String(shine[r[part]])); el.querySelector('b')!.textContent = r[part];
+    }
+  }));
+</script>

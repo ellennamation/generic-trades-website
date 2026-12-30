@@ -1,0 +1,46 @@
+---
+import { contractor as t } from '../../data/trades/contractor.ts';
+import { href } from '../../lib/links.ts';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Photo from '../../components/Photo.astro';
+import Checklist from '../../components/Checklist.astro';
+import CtaBand from '../../components/CtaBand.astro';
+const items = [
+  { id: 'steps', label: 'Every way in has a step', hint: 'Front door, garage and back door', points: 2, advice: 'Make one entry step-free, with a ramp or a regraded walk.' },
+  { id: 'tub', label: 'You step over a tub wall to shower', points: 3, advice: 'Swap the tub for a curbless shower with a bench.' },
+  { id: 'bars', label: 'There is nothing solid to hold in the bathroom', hint: 'Towel bars do not count', points: 2, advice: 'Add wall blocking and grab bars by the shower and toilet.' },
+  { id: 'doors', label: 'Doorways feel tight', hint: 'A walker or wheelchair needs about 32 inches clear', points: 2, advice: 'Widen the bathroom and bedroom doors first.' },
+  { id: 'stairs', label: 'The bedroom, bath or laundry needs stairs', points: 3, advice: 'Plan a bedroom, full bath and laundry on the main floor.' },
+  { id: 'kitchen', label: 'Everyday things are hard to reach in the kitchen', points: 1, advice: 'Add pull-out shelves, drawers and a lower work surface.' },
+  { id: 'light', label: 'Halls and stairs are dim at night', points: 1, advice: 'Add motion lights, a second handrail and brighter stair edges.' },
+];
+const verdicts = [
+  { from: 0, title: 'Tick what sounds like home', text: 'Think about today, and about a bad knee ten years from now.' },
+  { from: 1, title: 'A few small fixes', text: 'These can often be done in a day or two, or added to another project.' },
+  { from: 4, title: 'Worth planning together', text: 'Several of these overlap. Doing them as one project saves time and mess.' },
+  { from: 9, title: 'Start with a home visit', text: 'We will walk through room by room and put the most helpful changes first.' },
+];
+const rooms = [
+  ['Bathroom', 'Curbless shower, bench, hand-held spray, comfort-height toilet, grab bars that match the fixtures.'],
+  ['Entry', 'Step-free path, covered landing, wide door, lever handles and good light.'],
+  ['Kitchen', 'Drawers instead of deep cabinets, pull-out shelves, a seated work spot and easy-grip faucets.'],
+  ['Main floor', 'Bedroom, full bath and laundry on one level, with room to turn in the halls.'],
+];
+---
+<Base t={t} title="Accessible living" path="accessible-living">
+  <PageHead title="A home that still works in twenty years" lead="Good accessible design looks like good design. It is easier for grandparents, strollers and anyone carrying groceries."><div class="btns"><a class="btn" href={href(t.id, 'quote?service=baths')}>Request a home visit</a></div></PageHead>
+  <section class="band"><div class="head"><h2>Walk through your home</h2></div>
+    <Checklist trade="contractor" service="baths" legend="Which of these sound familiar?" items={items} verdicts={verdicts} noteStart="Accessible living check:" cta="Request a home visit" />
+  </section>
+  <section class="band on-mist"><div class="two"><Photo id="bathroom-tub" max={1100} />
+    <div><h2>What we change, room by room</h2><dl>{rooms.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl></div></div>
+  </section>
+  <section class="band on-black"><div class="calm"><h2>Already remodeling?</h2><p class="lead">The cheapest time to add wall blocking, wider doors and a level shower is when the walls are open. Ask us to include them in any bath or basement project, even if you will not need them for years.</p></div></section>
+  <CtaBand t={t} title="Planning for yourself or a parent?" text="Bring the whole family to the visit. We will take the time to answer everyone." service="baths" />
+</Base>
+<style>
+  .two { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(28px, 5vw, 70px); align-items: center; } .two :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); }
+  h2 { margin-bottom: 14px; } dl > div { padding: 15px 0; border-bottom: 1px solid var(--silver); } dt { font-weight: 700; font-size: 1.15rem; } .calm { display: grid; grid-template-columns: 1fr 1.6fr; gap: 16px 48px; }
+  @media (max-width: 860px) { .two, .calm { grid-template-columns: 1fr; } }
+</style>

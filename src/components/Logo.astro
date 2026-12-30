@@ -1,0 +1,20 @@
+---
+import Crane from './Crane.astro';
+import { site } from '../data/site.ts';
+interface Props { division: string; link: string }
+const { division, link } = Astro.props;
+---
+<a class="logo" href={link}>
+  <span class="mark"><Crane /></span>
+  <span class="words"><b>{site.brand}</b><i>{division}</i></span>
+</a>
+<style>
+  .logo { display: inline-flex; align-items: center; gap: 13px; text-decoration: none; color: #fff; }
+  .mark { position: relative; flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--gold); }
+  .mark :global(svg) { position: absolute; width: 58px; left: -6px; top: 7px; color: var(--silver); stroke: var(--black); stroke-width: 5px; paint-order: stroke; }
+  .words { display: grid; line-height: 1.1; white-space: nowrap; }
+  b { font-weight: 740; font-stretch: 108%; font-size: 1.13rem; letter-spacing: -.01em; }
+  i { font-style: normal; font-weight: 600; font-size: .98rem; color: var(--gold); font-stretch: 112%; }
+  @media (max-width: 480px) { :global(header) .logo { gap: 11px; } :global(header) .mark { width: 40px; height: 40px; } :global(header) .mark :global(svg) { width: 50px; left: -5px; top: 6px; } :global(header) b { font-size: 1rem; } :global(header) i { font-size: .9rem; } }
+  @media (max-width: 350px) { :global(header) .logo { gap: 9px; } :global(header) .mark { width: 34px; height: 34px; } :global(header) .mark :global(svg) { width: 43px; left: -4px; top: 5px; } :global(header) b { font-size: .88rem; } }
+</style>

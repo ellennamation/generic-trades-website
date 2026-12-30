@@ -1,0 +1,61 @@
+---
+import type { Trade } from '../data/types.ts';
+import { href, tel } from '../lib/links.ts';
+import Logo from './Logo.astro';
+interface Props { t: Trade; path: string }
+const { t, path } = Astro.props;
+const links = [
+  ['services', 'Services'],
+  ...t.specials.map((s) => [s.path, s.nav] as const),
+  ['estimate', 'Estimate'], ['gallery', 'Gallery'], ['reviews', 'Reviews'], ['about', 'About'], ['contact', 'Contact'],
+] as const;
+const here = path.split('/')[0];
+---
+<header>
+  <div class="row">
+    <Logo division={t.division} link={href(t.id)} />
+    <button class="menu" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars"></span><span class="word">Menu</span></button>
+    <nav id="site-nav" aria-label="Main">
+      <ul>{links.map(([p, label]) => <li><a href={href(t.id, p)} aria-current={here === p ? 'page' : undefined}>{label}</a></li>)}</ul>
+      <a class="phone" href={tel(t.phone)}>{t.phone}</a>
+    </nav>
+    <a class="btn cta" href={href(t.id, 'quote')}>Request a quote</a>
+  </div>
+</header>
+<style>
+  header { position: sticky; top: 0; z-index: 20; background: var(--black); color: #fff; padding-inline: var(--gutter); border-bottom: 3px solid var(--gold); }
+  .row { max-width: var(--wide); margin-inline: auto; min-height: 76px; display: flex; align-items: center; gap: 14px 22px; }
+  nav { flex: 1; display: flex; align-items: center; justify-content: flex-end; gap: 18px; }
+  nav ul { display: flex; gap: 2px; }
+  nav a { display: flex; align-items: center; min-height: 44px; padding: 4px 7px; font-size: .97rem; font-weight: 560; text-decoration: none; white-space: nowrap; border-radius: var(--radius); }
+  nav a:hover { color: var(--gold-hot); }
+  nav a[aria-current] { color: var(--gold); }
+  nav .phone { display: none; font-weight: 680; color: var(--silver); }
+  nav li { flex: none; }
+  .cta { white-space: nowrap; }
+  .menu { display: none; }
+  @media (max-width: 1310px) { header { padding-inline: 24px; } }
+  @media (max-width: 1240px) {
+    .row { display: grid; grid-template-columns: 1fr auto auto; padding-block: 14px; }
+    .menu { display: inline-flex; align-items: center; gap: 10px; order: 3; min-height: 48px; padding: 8px 14px; background: none; color: #fff; border: 1.5px solid var(--silver); border-radius: var(--radius); font-weight: 620; }
+    .bars { width: 18px; height: 12px; border-block: 2px solid; position: relative; }
+    .bars::after { content: ''; position: absolute; left: 0; right: 0; top: 3px; height: 2px; background: currentColor; }
+    .cta { order: 2; }
+    nav { display: none; order: 4; grid-column: 1 / -1; max-height: calc(100dvh - 160px); overflow-y: auto; }
+    nav.open { display: block; }
+    nav ul { display: grid; }
+    nav a { min-height: 50px; font-size: 1.1rem; border-top: 1px solid var(--line-dark); border-radius: 0; }
+    nav .phone { display: flex; }
+  }
+  /* the fixed bar at the bottom carries the quote button from here down */
+  @media (max-width: 760px) { .cta { display: none; } .row { grid-template-columns: 1fr auto; padding-block: 10px; min-height: 68px; } }
+  @media (max-width: 480px) { .row { column-gap: 10px; } .menu { gap: 8px; padding-inline: 11px; } }
+  @media (max-width: 420px) { .menu { width: 48px; padding: 0; justify-content: center; } .menu .word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+</style>
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('.menu')!;
+  const nav = document.getElementById('site-nav')!;
+  const set = (open: boolean) => { nav.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); };
+  btn.addEventListener('click', () => set(!nav.classList.contains('open')));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('open')) { set(false); btn.focus(); } });
+</script>

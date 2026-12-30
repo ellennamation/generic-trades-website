@@ -1,0 +1,16 @@
+---
+import { tradePaths } from '../../data/trades/index.ts';
+import type { Trade } from '../../data/types.ts';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Estimator from '../../components/Estimator.astro';
+import CtaBand from '../../components/CtaBand.astro';
+export const getStaticPaths = tradePaths;
+interface Props { t: Trade }
+const { t } = Astro.props;
+---
+<Base t={t} title="Price estimate" path="estimate">
+  <PageHead title={t.estimate.title} lead={t.estimate.lead} />
+  <section class="band"><Estimator t={t} /></section>
+  <CtaBand t={t} title="Want the real number?" text="A short visit turns the range into a written price." />
+</Base>

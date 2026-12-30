@@ -1,0 +1,17 @@
+---
+import { tradePaths } from '../../data/trades/index.ts';
+import type { Trade } from '../../data/types.ts';
+import { href } from '../../lib/links.ts';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import GalleryGrid from '../../components/GalleryGrid.astro';
+import CtaBand from '../../components/CtaBand.astro';
+export const getStaticPaths = tradePaths;
+interface Props { t: Trade }
+const { t } = Astro.props;
+---
+<Base t={t} title="Gallery" path="gallery">
+  <PageHead title="Our work" lead="Pick a type of project, then select any photo to see it larger."><div class="btns"><a class="btn" href={href(t.id, 'quote')}>Request a quote</a></div></PageHead>
+  <section class="band"><GalleryGrid t={t} filters /></section>
+  <CtaBand t={t} title="Picture yours here" text="Tell us what you have in mind and add a few photos of the space today." />
+</Base>

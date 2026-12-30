@@ -1,0 +1,181 @@
+---
+import type { ExtraField, Trade } from '../data/types.ts';
+import { site } from '../data/site.ts';
+import { towns, townIds } from '../data/towns.ts';
+import { href, tel } from '../lib/links.ts';
+import Field from './Field.astro';
+interface Props { t: Trade }
+const { t } = Astro.props;
+const radios: ExtraField[] = [
+  { id: 'property', label: 'What kind of property?', options: ['Home', 'Rental', 'Business'] },
+  { id: 'timing', label: 'When would you like it done?', options: ['As soon as possible', 'Within a month', 'One to three months', 'Just planning'] },
+];
+---
+<form id="quote-form" method="post" enctype="multipart/form-data" data-trade={t.id} data-demo={String(site.demo)} data-endpoint={site.formEndpoint}>
+  <input type="hidden" name="trade" value={t.division} />
+  <div class="carried" id="carried" hidden>
+    <div><b>Carried over from your answers</b><p id="carried-text"></p></div>
+    <button type="button" class="btn line" id="carried-remove">Remove</button>
+    <input type="hidden" name="notes" id="carried-input" />
+  </div>
+
+  <section>
+    <h2>Your project</h2>
+    <Field id="service" label="What do you need?" options={t.services.map((s) => [s.id, s.name] as [string, string])} required missing="Pick the closest one." />
+    {[...radios, ...t.quote.extras].map((r) => (
+      <fieldset class="field">
+        <legend class="legend">{r.label}</legend>
+        <div class="pick">{r.options.map((o) => <label><input type="radio" name={r.id} value={o} /><span>{o}</span></label>)}</div>
+        {r.alert && <p class="alert" data-for={r.id} data-on={r.alert.on} role="status" hidden>{r.alert.text}</p>}
+      </fieldset>
+    ))}
+    <Field id="details" label="Tell us about it" area placeholder={t.quote.detailsHint} />
+  </section>
+
+  <section>
+    <h2>{t.quote.uploadLabel}</h2>
+    <p class="quiet">{t.quote.uploadHint}</p>
+    <div class="drop" id="drop">
+      <input type="file" id="files" multiple accept={t.quote.accept} aria-describedby="files-hint files-error" />
+      <label for="files"><b>Add {t.quote.accept.includes('pdf') ? 'photos or files' : 'photos'}</b><span id="files-hint">Tap to choose, or drop them here. Up to 8, 10 MB each.</span></label>
+    </div>
+    <p class="error" id="files-error" role="alert" hidden></p>
+    <ul class="thumbs" id="thumbs" aria-label="Attached files"></ul>
+  </section>
+
+  <section>
+    <h2>How do we reach you?</h2>
+    <div class="two">
+      <Field id="name" label="Name" autocomplete="name" required missing="Please tell us your name." />
+      <Field id="phone" label="Phone" type="tel" autocomplete="tel" required missing="We need a number to set up the visit." />
+      <Field id="email" label="Email" type="email" autocomplete="email" required missing="We send the written quote here." />
+      <Field id="town" label="Town" options={[...townIds.map((i) => towns[i].name), 'Somewhere else nearby']} required missing="Pick your town." />
+    </div>
+    <Field id="address" label="Street address" autocomplete="street-address" hint="Helps us plan the visit." />
+    <fieldset class="field">
+      <legend class="legend">Best way to reach you</legend>
+      <div class="pick">{['Call', 'Text', 'Email'].map((o, i) => <label><input type="radio" name="reach" value={o} checked={i === 0} /><span>{o}</span></label>)}</div>
+    </fieldset>
+  </section>
+
+  <div class="trap" aria-hidden="true"><label>Leave this empty<input name="company_site" tabindex="-1" autocomplete="off" /></label></div>
+  <div class="send">
+    <button class="btn" type="submit">Request my quote</button>
+    <p class="error" data-status role="alert" hidden></p>
+    {site.demo && <p class="demo-note">This is a sample site. The form works, but nothing you enter is sent or saved.</p>}
+  </div>
+</form>
+
+<div class="done on-black" id="quote-done" tabindex="-1" hidden>
+  <h2>Thanks<span id="done-name"></span>. We have your request.</h2>
+  <p class="lead">We usually reply within one business day to set up a visit.</p>
+  <dl id="done-list"></dl>
+  {site.demo && <p class="small quiet">Sample site: this request stayed in your browser and was not sent.</p>}
+  <div class="btns"><a class="btn" href={href(t.id, 'gallery')}>Look through our work</a><a class="btn line" href={tel(t.phone)}>Call {t.phone}</a></div>
+</div>
+
+<style>
+  form { display: grid; gap: clamp(32px, 4vw, 48px); }
+  section { display: grid; gap: 22px; }
+  h2 { font-size: 1.55rem; padding-bottom: 12px; border-bottom: 3px solid var(--gold); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .legend { margin-bottom: 8px; }
+  .alert { margin-top: 4px; padding: 13px 16px; background: var(--gold); font-weight: 560; border-radius: var(--radius); }
+  .carried { display: flex; gap: 16px; align-items: center; justify-content: space-between; padding: 16px 18px; background: var(--mist); border-radius: var(--radius); }
+  .drop { position: relative; border: 2px dashed #83898f; border-radius: var(--radius); background: var(--mist); }
+  .drop.over, .drop:hover { border-color: var(--black); background: #fff8e2; }
+  .drop input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .drop input:focus-visible + label { outline: 3px solid var(--gold); outline-offset: 4px; }
+  .drop label { display: grid; gap: 3px; padding: 30px 20px; text-align: center; }
+  .drop b { font-size: 1.1rem; } .drop span { color: var(--silver-ink); font-size: .95rem; }
+  .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 12px; }
+  .thumbs:empty { display: none; }
+  .thumbs :global(li) { position: relative; aspect-ratio: 1; background: var(--mist); border-radius: var(--radius); overflow: hidden; display: grid; place-items: center; padding: 10px; text-align: center; font-size: .86rem; overflow-wrap: anywhere; }
+  .thumbs :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .thumbs :global(button) { position: absolute; top: 6px; right: 6px; min-height: 36px; padding: 4px 11px; background: var(--black); color: #fff; border: 0; border-radius: var(--radius); font-size: .86rem; font-weight: 600; }
+  .trap { position: absolute; left: -9999px; }
+  .send { display: grid; gap: 12px; justify-items: start; }
+  .send .btn { min-height: 56px; padding-inline: 34px; font-size: 1.1rem; }
+  .done { display: grid; gap: 20px; padding: clamp(26px, 4vw, 48px); border-radius: var(--radius); }
+  .done h2 { border: 0; padding: 0; font-size: 2rem; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 22px; }
+  dl :global(dt) { color: var(--gold); font-weight: 640; }
+  dl :global(dd) { overflow-wrap: anywhere; }
+  @media (max-width: 620px) { .two { grid-template-columns: 1fr; } .send .btn { width: 100%; } .carried { flex-direction: column; align-items: flex-start; } }
+</style>
+<script>
+  import { showDone, wireForm } from '../lib/forms.ts';
+  import { load, clear } from '../lib/handoff.ts';
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const form = $<HTMLFormElement>('quote-form');
+  const service = $<HTMLSelectElement>('service');
+
+  // Prefill from ?service= links and from the hero form, estimator or checklists.
+  const pickService = (id?: string | null) => { if (id && [...service.options].some((o) => o.value === id)) service.value = id; };
+  pickService(new URLSearchParams(location.search).get('service'));
+  const h = load(form.dataset.trade!);
+  if (h) {
+    pickService(h.service);
+    if (h.name) $<HTMLInputElement>('name').value = h.name;
+    if (h.phone) $<HTMLInputElement>('phone').value = h.phone;
+    if (h.note) { $('carried').hidden = false; $('carried-text').textContent = h.note; $<HTMLInputElement>('carried-input').value = h.note; }
+  }
+  $('carried-remove').addEventListener('click', () => { $('carried').hidden = true; $<HTMLInputElement>('carried-input').value = ''; clear(); service.focus(); });
+
+  form.addEventListener('change', (e) => {
+    const r = e.target as HTMLInputElement;
+    if (r.type !== 'radio') return;
+    form.querySelectorAll<HTMLElement>(`.alert[data-for="${r.name}"]`).forEach((a) => { a.hidden = a.dataset.on !== r.value; });
+  });
+
+  // Attachments
+  const MAX = 8, SIZE = 10 * 1024 * 1024;
+  let files: File[] = [];
+  const input = $<HTMLInputElement>('files'), thumbs = $('thumbs'), err = $('files-error'), drop = $('drop');
+  const allowed = input.accept.split(',').map((a) => a.replace('*', ''));
+  function add(list: FileList | File[]) {
+    const skipped: string[] = [];
+    for (const f of list) {
+      if (!allowed.some((a) => f.type.startsWith(a))) skipped.push(`${f.name} is not a supported type.`);
+      else if (f.size > SIZE) skipped.push(`${f.name} is over 10 MB.`);
+      else if (files.length >= MAX) { skipped.push(`Only ${MAX} files fit. The rest were left out.`); break; }
+      else if (!files.some((x) => x.name === f.name && x.size === f.size)) files.push(f);
+    }
+    err.textContent = skipped.join(' '); err.hidden = !skipped.length;
+    draw();
+  }
+  function draw() {
+    thumbs.querySelectorAll('img').forEach((i) => URL.revokeObjectURL(i.src));
+    thumbs.replaceChildren(...files.map((f, i) => {
+      const li = document.createElement('li');
+      li.append(f.name);
+      if (f.type.startsWith('image/')) {
+        const img = new Image(); img.alt = f.name; img.onerror = () => img.remove(); img.src = URL.createObjectURL(f); li.append(img);
+      }
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = 'Remove'; b.setAttribute('aria-label', `Remove ${f.name}`);
+      b.onclick = () => { files = files.filter((_, j) => j !== i); err.hidden = true; draw(); input.focus(); };
+      li.append(b);
+      return li;
+    }));
+  }
+  input.addEventListener('change', () => { add(input.files!); input.value = ''; });
+  for (const ev of ['dragenter', 'dragover']) drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); });
+  for (const ev of ['dragleave', 'drop']) drop.addEventListener(ev, () => drop.classList.remove('over'));
+  drop.addEventListener('drop', (e) => { e.preventDefault(); if (e.dataTransfer) add(e.dataTransfer.files); });
+
+  wireForm(form, {
+    files: () => files,
+    done: (data) => {
+      const first = String(data.get('name')).trim().split(/\s+/)[0];
+      $('done-name').textContent = first ? `, ${first}` : '';
+      const rows: [string, string][] = [
+        ['Project', service.selectedOptions[0]!.text], ['Town', String(data.get('town'))],
+        ['Timing', String(data.get('timing') || 'Not sure yet')], ['Attachments', files.length ? String(files.length) : 'None'],
+        ['We will', `${String(data.get('reach')).toLowerCase()} you`],
+      ];
+      $('done-list').replaceChildren(...rows.flatMap(([k, v]) => { const a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = k; b.textContent = v; return [a, b]; }));
+      showDone(form, $('quote-done')); clear();
+    },
+  });
+</script>

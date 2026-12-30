@@ -1,0 +1,34 @@
+---
+import { site } from '../../data/site.ts';
+import { tradePaths } from '../../data/trades/index.ts';
+import type { Trade } from '../../data/types.ts';
+import { href, tel } from '../../lib/links.ts';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import QuoteForm from '../../components/QuoteForm.astro';
+import Stars from '../../components/Stars.astro';
+export const getStaticPaths = tradePaths;
+interface Props { t: Trade }
+const { t } = Astro.props;
+const r = t.reviews[0]!;
+---
+<Base t={t} title="Request a quote" path="quote">
+  <PageHead title="Request a free quote" lead={t.quote.lead} />
+  <section class="band"><div class="cols">
+    <div><QuoteForm t={t} /></div>
+    <aside>
+      <div class="next on-mist"><h2>What happens next</h2><ol>{t.process.slice(1).map((p) => <li><b>{p.title}</b><p>{p.text}</p></li>)}</ol></div>
+      <div class="call on-black"><p>Rather talk?</p><a href={tel(t.phone)}>{t.phone}</a><p class="quiet">Monday to Friday, 7:30 am to 5:30 pm</p></div>
+      <figure><Stars n={r.stars} /><blockquote>{r.text}</blockquote><figcaption class="quiet">{r.name}{site.demo && ', sample review'}</figcaption></figure>
+      <a class="more" href={href(t.id, 'estimate')}>Only want a rough price? Try the estimator</a>
+    </aside>
+  </div></section>
+</Base>
+<style>
+  .cols { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr); gap: clamp(36px, 6vw, 84px); align-items: start; }
+  aside { display: grid; gap: 24px; } aside h2 { font-size: 1.35rem; margin-bottom: 14px; }
+  .next, .call { padding: 26px; border-radius: var(--radius); } ol { display: grid; gap: 16px; } .next li { padding-left: 16px; border-left: 4px solid var(--gold); }
+  .call a { font-size: 1.75rem; font-weight: 740; font-stretch: 108%; color: var(--gold); text-decoration: none; display: inline-block; padding: 4px 0; }
+  blockquote { margin: 8px 0; font-size: 1.1rem; }
+  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+</style>

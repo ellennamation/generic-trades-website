@@ -1,0 +1,30 @@
+---
+import { tradePaths } from '../../data/trades/index.ts';
+import type { Trade } from '../../data/types.ts';
+import { href } from '../../lib/links.ts';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Photo from '../../components/Photo.astro';
+import CtaBand from '../../components/CtaBand.astro';
+export const getStaticPaths = tradePaths;
+interface Props { t: Trade }
+const { t } = Astro.props;
+const a = t.about;
+---
+<Base t={t} title="About us" path="about">
+  <PageHead title={a.title} lead={a.lead}><div class="btns"><a class="btn" href={href(t.id, 'quote')}>Request a quote</a></div></PageHead>
+  <section class="band"><div class="story"><Photo id={a.photo} max={1100} /><div><h2>Where the name comes from</h2>{a.story.map((p) => <p>{p}</p>)}</div></div></section>
+  <section class="band on-gold tight"><ul class="prom">{a.promises.map((p) => <li><h3>{p.title}</h3><p>{p.text}</p></li>)}</ul></section>
+  <section class="band"><div class="head"><h2>Who you will meet</h2></div>
+    <ul class="team">{a.team.map((m) => <li><b>{m.name}</b><span>{m.role}</span><p>{m.note}</p></li>)}</ul>
+  </section>
+  <CtaBand t={t} title="Come meet us on your porch" text="The first visit is free, and nobody will push you to decide on the spot." />
+</Base>
+<style>
+  .story { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(28px, 5vw, 76px); align-items: center; } .story > div { display: grid; gap: 18px; }
+  .story :global(img) { width: 100%; aspect-ratio: 4 / 5; max-height: 560px; object-fit: cover; border-radius: var(--radius); }
+  .prom { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; } .prom h3 { font-size: 1.35rem; margin-bottom: 6px; }
+  .team { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; } .team li { padding-top: 18px; border-top: 4px solid var(--black); } .team b { display: block; font-size: 1.25rem; font-stretch: 108%; line-height: 1.25; } .team span { color: var(--gold-ink); font-weight: 640; } .team p { margin-top: 8px; }
+  @media (max-width: 860px) { .story, .prom { grid-template-columns: 1fr; } .story :global(img) { aspect-ratio: 4 / 3; } .team { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .team { grid-template-columns: 1fr; } }
+</style>

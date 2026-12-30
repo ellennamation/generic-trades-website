@@ -1,0 +1,106 @@
+---
+import type { Trade } from '../data/types.ts';
+import { href } from '../lib/links.ts';
+interface Props { t: Trade }
+const { t } = Astro.props;
+const { modes, note } = t.estimate;
+---
+<div class="est" data-trade={t.id} data-next={href(t.id, 'quote')}>
+  <div class="ask">
+    <fieldset class="field">
+      <legend class="legend">What is the project?</legend>
+      <div class="pick">{modes.map((m, i) => <label><input type="radio" name="est-mode" value={m.id} checked={i === 0} /><span>{m.label}</span></label>)}</div>
+    </fieldset>
+    {modes.map((m, i) => (
+      <div class="mode" data-mode={m.id} hidden={i > 0}>
+        {m.fields.map((f) => {
+          const id = `${m.id}-${f.id}`;
+          if (f.type === 'choice') return (
+            <fieldset class="field"><legend class="legend">{f.label}</legend>
+              <div class="pick">{f.options.map((o) => <label><input type="radio" name={id} data-field={f.id} value={o.id} checked={o.id === f.value} /><span>{o.label}</span></label>)}</div>
+            </fieldset>);
+          if (f.type === 'slider') return (
+            <div class="field"><label for={id}>{f.label}: <output for={id} data-unit={f.unit}>{f.value.toLocaleString('en-US')} {f.unit}</output></label>
+              <input class="range" type="range" id={id} data-field={f.id} min={f.min} max={f.max} step={f.step} value={f.value} />
+            </div>);
+          return (
+            <div class="count"><label for={id}>{f.label}</label>
+              <div class="step"><button type="button" data-by="-1" aria-label={`Fewer: ${f.label}`}>&minus;</button><input type="number" id={id} data-field={f.id} min={f.min} max={f.max} value={f.value} inputmode="numeric" /><button type="button" data-by="1" aria-label={`More: ${f.label}`}>+</button></div>
+            </div>);
+        })}
+      </div>
+    ))}
+  </div>
+  <aside class="on-gold result">
+    <p>Ballpark range</p>
+    <p class="range-out" aria-live="polite" data-out></p>
+    <p class="small" data-sum></p>
+    <button type="button" class="btn dark wide" data-go>Request a quote with these details</button>
+    <p class="small">{note}</p>
+  </aside>
+  <script type="application/json" is:inline set:html={JSON.stringify(modes).replace(/</g, '\\u003c')} />
+</div>
+<style>
+  .est { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); gap: clamp(26px, 4vw, 60px); align-items: start; }
+  .ask, .mode { display: grid; gap: 26px; }
+  .legend { margin-bottom: 9px; }
+  .count { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--silver); font-weight: 640; }
+  .step { display: flex; }
+  .step button { width: 48px; height: 48px; background: var(--black); color: #fff; border: 0; font-size: 1.35rem; font-weight: 600; }
+  .step button:first-child { border-radius: var(--radius) 0 0 var(--radius); } .step button:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+  .step button:hover { background: var(--gold); color: var(--black); }
+  .step input { width: 62px; height: 48px; text-align: center; border: solid var(--black); border-width: 1.5px 0; border-radius: 0; font-weight: 680; appearance: textfield; }
+  .step input::-webkit-inner-spin-button { appearance: none; }
+  .range { width: 100%; height: 44px; accent-color: var(--gold); background: none; appearance: none; cursor: pointer; }
+  .range::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--black) var(--p, 50%), var(--silver) var(--p, 50%)); }
+  .range::-moz-range-track { height: 8px; border-radius: 4px; background: var(--silver); }
+  .range::-moz-range-progress { height: 8px; border-radius: 4px; background: var(--black); }
+  .range::-webkit-slider-thumb { appearance: none; width: 30px; height: 30px; margin-top: -11px; border-radius: 50%; background: var(--gold); border: 4px solid var(--black); }
+  .range::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: var(--gold); border: 4px solid var(--black); }
+  .result { position: sticky; top: 104px; display: grid; gap: 14px; padding: clamp(22px, 3vw, 34px); border-radius: var(--radius); }
+  .result > p:first-child { font-weight: 640; }
+  .range-out { font-size: clamp(1.9rem, 1.3rem + 1.7vw, 2.7rem); font-weight: 780; font-stretch: 108%; line-height: 1.08; letter-spacing: -.02em; }
+  @media (max-width: 860px) { .est { grid-template-columns: 1fr; } .result { position: static; } }
+</style>
+<script>
+  import { estimate, money, summarize, type Answers, type EstimateMode } from '../lib/estimate.ts';
+  import { save } from '../lib/handoff.ts';
+  document.querySelectorAll<HTMLElement>('.est').forEach((root) => {
+    const modes: EstimateMode[] = JSON.parse(root.querySelector('script')!.textContent!);
+    const out = root.querySelector<HTMLElement>('[data-out]')!, sum = root.querySelector<HTMLElement>('[data-sum]')!;
+    const go = root.querySelector<HTMLButtonElement>('[data-go]')!;
+    let mode = modes[0]!, answers: Answers = {};
+    function update() {
+      const id = root.querySelector<HTMLInputElement>('[name=est-mode]:checked')!.value;
+      mode = modes.find((m) => m.id === id)!;
+      answers = {};
+      root.querySelectorAll<HTMLElement>('.mode').forEach((el) => {
+        el.hidden = el.dataset.mode !== id;
+        if (!el.hidden) el.querySelectorAll<HTMLInputElement>('[data-field]').forEach((i) => {
+          if (i.type === 'radio') { if (i.checked) answers[i.dataset.field!] = i.value; return; }
+          answers[i.dataset.field!] = Number(i.value);
+          if (i.type === 'range') {
+            i.style.setProperty('--p', `${((+i.value - +i.min) / (+i.max - +i.min)) * 100}%`);
+            const o = i.closest('.field')!.querySelector('output')!; o.textContent = `${Number(i.value).toLocaleString('en-US')} ${o.dataset.unit}`;
+          }
+        });
+      });
+      const r = estimate(mode, answers);
+      out.textContent = r ? `${money(r[0])} to ${money(r[1])}` : 'Add at least one item';
+      sum.textContent = r ? summarize(mode, answers) : '';
+      go.disabled = !r;
+    }
+    root.addEventListener('input', update);
+    root.addEventListener('focusout', (e) => { const i = e.target as HTMLInputElement; if (i.type === 'number') { i.value = String(Math.min(+i.max, Math.max(+i.min, Math.round(+i.value) || 0))); update(); } });
+    root.querySelectorAll<HTMLButtonElement>('.step button').forEach((b) => b.addEventListener('click', () => {
+      const i = b.parentElement!.querySelector('input')!;
+      i.value = String(Math.min(+i.max, Math.max(+i.min, (+i.value || 0) + Number(b.dataset.by)))); update();
+    }));
+    go.addEventListener('click', () => {
+      const r = estimate(mode, answers); if (!r) return;
+      save({ trade: root.dataset.trade!, service: mode.service, note: `${summarize(mode, answers)} Ballpark shown: ${money(r[0])} to ${money(r[1])}.` });
+      location.href = root.dataset.next!;
+    });
+    update();
+  });
+</script>

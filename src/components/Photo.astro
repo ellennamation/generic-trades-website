@@ -1,0 +1,9 @@
+---
+import { Image } from 'astro:assets';
+import { photos, photoFile, type PhotoId } from '../data/photos.ts';
+interface Props { id: PhotoId; sizes?: string; eager?: boolean; alt?: string; class?: string; style?: string; max?: number }
+const { id, sizes = '(max-width: 760px) 100vw, 50vw', eager = false, alt, class: cls, style, max = 1600 } = Astro.props;
+const widths = [420, 760, 1100, 1600, 2000].filter((w) => w <= max);
+---
+<Image src={photoFile(id)} alt={alt ?? photos[id].alt} widths={widths} sizes={sizes} width={max} format="webp" quality={74}
+  loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} class={cls} style={style} />

@@ -1,0 +1,36 @@
+---
+import { tradePaths } from '../../data/trades/index.ts';
+import type { Trade } from '../../data/types.ts';
+import { href } from '../../lib/links.ts';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Photo from '../../components/Photo.astro';
+import CtaBand from '../../components/CtaBand.astro';
+export const getStaticPaths = tradePaths;
+interface Props { t: Trade }
+const { t } = Astro.props;
+---
+<Base t={t} title="Services" path="services">
+  <PageHead title="What we do" lead={t.servicesIntro}><div class="btns"><a class="btn" href={href(t.id, 'quote')}>Request a quote</a><a class="btn line" href={href(t.id, 'estimate')}>Get a ballpark price</a></div></PageHead>
+  <nav class="jump" aria-label="Services on this page"><ul>{t.services.map((s) => <li><a href={`#${s.id}`}>{s.name}</a></li>)}</ul></nav>
+  {t.services.map((s, i) => (
+    <section class:list={['band', { 'on-mist': i % 2 }]} id={s.id}>
+      <div class:list={['row', { flip: i % 2 }]}>
+        <Photo id={s.photo} max={1100} />
+        <div><h2>{s.name}</h2><p class="lead">{s.detail}</p><ul class="ticks">{s.includes.map((x) => <li>{x}</li>)}</ul>
+          <div class="btns"><a class="btn" href={href(t.id, `quote?service=${s.id}`)}>Request a quote for this</a>{s.id === 'commercial' && <a class="more" href={href(t.id, 'commercial')}>More about commercial work</a>}{s.id === 'storm' && <a class="more" href={href(t.id, 'storm-damage')}>Check your roof</a>}{s.id === 'baths' && <a class="more" href={href(t.id, 'accessible-living')}>Accessible bathrooms</a>}</div>
+        </div>
+      </div>
+    </section>
+  ))}
+  <CtaBand t={t} title="Not sure which one you need?" text="Send a photo and a sentence or two. We will point you in the right direction." />
+</Base>
+<style>
+  .jump { background: linear-gradient(180deg, #dadde1, #b9bfc6); padding: 6px var(--gutter); } .jump ul { max-width: var(--wide); margin-inline: auto; display: flex; flex-wrap: wrap; column-gap: 26px; }
+  .jump a { display: flex; align-items: center; min-height: 46px; font-weight: 620; text-decoration: none; } .jump a:hover { text-decoration: underline; }
+  .row { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(26px, 5vw, 72px); align-items: center; }
+  .row > div { display: grid; gap: 20px; } .flip > :global(img) { order: 2; }
+  .row :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); }
+  .btns { gap: 12px 24px; }
+  @media (max-width: 860px) { .row { grid-template-columns: 1fr; } .flip > :global(img) { order: 0; } }
+</style>

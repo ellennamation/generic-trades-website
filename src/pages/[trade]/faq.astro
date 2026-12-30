@@ -1,0 +1,22 @@
+---
+import { tradePaths } from '../../data/trades/index.ts';
+import type { Trade } from '../../data/types.ts';
+import { href } from '../../lib/links.ts';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Faq from '../../components/Faq.astro';
+import CtaBand from '../../components/CtaBand.astro';
+export const getStaticPaths = tradePaths;
+interface Props { t: Trade }
+const { t } = Astro.props;
+const groups = [...new Set(t.faq.map((f) => f.group))];
+---
+<Base t={t} title="FAQ" path="faq">
+  <PageHead title="Questions people ask us" lead={`Straight answers about hiring a ${t.kind} in Lincoln.`}><div class="btns"><a class="btn" href={href(t.id, 'quote')}>Request a quote</a></div></PageHead>
+  <section class="band"><div class="groups">{groups.map((g) => <div class="g"><h2>{g}</h2><Faq items={t.faq.filter((f) => f.group === g)} /></div>)}</div></section>
+  <CtaBand t={t} title="Still wondering about something?" text="Ask us. A quick question does not commit you to anything." />
+</Base>
+<style>
+  .groups { display: grid; gap: clamp(36px, 5vw, 60px); } .g { display: grid; grid-template-columns: 1fr 2fr; gap: 16px 48px; } .g h2 { font-size: 1.6rem; padding-top: 14px; }
+  @media (max-width: 800px) { .g { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,39 @@
+---
+import { tradePaths } from '../../data/trades/index.ts';
+import type { Trade } from '../../data/types.ts';
+import { href } from '../../lib/links.ts';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import ReviewsWidget from '../../components/ReviewsWidget.astro';
+import CtaBand from '../../components/CtaBand.astro';
+export const getStaticPaths = tradePaths;
+interface Props { t: Trade }
+const { t } = Astro.props;
+const used = t.services.filter((s) => t.reviews.some((r) => r.service === s.id));
+---
+<Base t={t} title="Reviews" path="reviews">
+  <PageHead title="Reviews" lead="Every review, including the four-star ones."><div class="btns"><a class="btn" href={href(t.id, 'quote')}>Request a quote</a></div></PageHead>
+  <section class="band on-mist">
+    <form class="tools" id="rev-tools">
+      <div class="field"><label for="rev-service">Project type</label><select class="input" id="rev-service"><option value="">All projects</option>{used.map((s) => <option value={s.id}>{s.name}</option>)}</select></div>
+      <div class="field"><label for="rev-sort">Sort by</label><select class="input" id="rev-sort"><option value="new">Newest first</option><option value="high">Highest rated</option><option value="low">Lowest rated</option></select></div>
+      <p id="rev-count" role="status">Showing all {t.reviews.length} reviews</p>
+    </form>
+    <ReviewsWidget t={t} />
+  </section>
+  <CtaBand t={t} />
+</Base>
+<style>
+  .tools { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; margin-bottom: 26px; } .tools .field { flex: 0 1 260px; } #rev-count { padding-bottom: 12px; color: var(--silver-ink); }
+</style>
+<script>
+  const list = document.querySelector<HTMLElement>('.list')!, all = [...list.querySelectorAll<HTMLElement>('.rev')];
+  const service = document.getElementById('rev-service') as HTMLSelectElement, sort = document.getElementById('rev-sort') as HTMLSelectElement;
+  document.getElementById('rev-tools')!.addEventListener('change', () => {
+    const by = { new: 0, high: -1, low: 1 }[sort.value]!;
+    const shown = all.filter((r) => !service.value || r.dataset.service === service.value)
+      .sort((a, b) => by * (Number(a.dataset.stars) - Number(b.dataset.stars)) || b.dataset.date!.localeCompare(a.dataset.date!));
+    list.replaceChildren(...shown);
+    document.getElementById('rev-count')!.textContent = `Showing ${shown.length} of ${all.length} reviews`;
+  });
+</script>
