@@ -57,7 +57,7 @@ const { modes, note } = t.estimate;
   .range::-moz-range-progress { height: 8px; border-radius: 4px; background: var(--black); }
   .range::-webkit-slider-thumb { appearance: none; width: 30px; height: 30px; margin-top: -11px; border-radius: 50%; background: var(--gold); border: 4px solid var(--black); }
   .range::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: var(--gold); border: 4px solid var(--black); }
-  .result { position: sticky; top: 104px; display: grid; gap: 14px; padding: clamp(22px, 3vw, 34px); border-radius: var(--radius); }
+  .result { position: sticky; top: calc(var(--top) + 20px); display: grid; gap: 14px; padding: clamp(22px, 3vw, 34px); border-radius: var(--radius); }
   .result > p:first-child { font-weight: 640; }
   .range-out { font-size: clamp(1.9rem, 1.3rem + 1.7vw, 2.7rem); font-weight: 780; font-stretch: 108%; line-height: 1.08; letter-spacing: -.02em; }
   @media (max-width: 860px) { .est { grid-template-columns: 1fr; } .result { position: static; } }

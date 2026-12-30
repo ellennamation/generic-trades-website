@@ -32,7 +32,7 @@ const projects: { id: string; name: string; photo: PhotoId; service: string; fac
   <CtaBand t={t} title="What is not working at your place?" text="Tell us the problem. You do not need to have the solution yet." />
 </Base>
 <style>
-  .proj { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(28px, 5vw, 70px); align-items: start; } .pic { position: sticky; top: 104px; }
+  .proj { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(28px, 5vw, 70px); align-items: start; } .pic { position: sticky; top: calc(var(--top) + 20px); }
   .pic :global(img) { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius) var(--radius) 0 0; }
   dl { display: grid; grid-template-columns: repeat(4, auto); gap: 10px 22px; padding: 18px 22px; background: var(--gold); border-radius: 0 0 var(--radius) var(--radius); } dt { font-size: .92rem; } dd { font-weight: 720; line-height: 1.3; }
   .txt { display: grid; gap: 20px; justify-items: start; } .txt h3 { margin-bottom: 4px; }

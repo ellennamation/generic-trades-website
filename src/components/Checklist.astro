@@ -30,7 +30,7 @@ const { trade, service, legend, items, verdicts, noteStart, cta } = Astro.props;
   input:checked + .box::after { content: ''; position: absolute; left: 5px; top: 5px; width: 14px; height: 8px; border: solid var(--black); border-width: 0 0 3px 3px; transform: rotate(-45deg); }
   input:focus-visible + .box { outline: 3px solid var(--gold); outline-offset: 3px; }
   b { display: block; font-weight: 640; line-height: 1.35; } small { font-size: .93rem; color: var(--silver-ink); }
-  aside { position: sticky; top: 104px; display: grid; gap: 18px; padding: clamp(22px, 3vw, 34px); border-radius: var(--radius); }
+  aside { position: sticky; top: calc(var(--top) + 20px); display: grid; gap: 18px; padding: clamp(22px, 3vw, 34px); border-radius: var(--radius); }
   aside h3 { font-size: 1.55rem; margin-bottom: 8px; }
   .ticks:empty { display: none; }
   @media (max-width: 860px) { .check { grid-template-columns: 1fr; } aside { position: static; } }

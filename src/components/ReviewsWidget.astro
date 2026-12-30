@@ -5,6 +5,7 @@ import { site } from '../data/site.ts';
 import { href } from '../lib/links.ts';
 import Stars from './Stars.astro';
 import ReviewCard from './ReviewCard.astro';
+import FakeNote from './FakeNote.astro';
 interface Props { t: Trade; limit?: number }
 const { t, limit } = Astro.props;
 const n = t.reviews.length;
@@ -12,6 +13,7 @@ const avg = (t.reviews.reduce((a, r) => a + r.stars, 0) / n).toFixed(1);
 const counts = [5, 4, 3, 2, 1].map((s) => ({ s, c: t.reviews.filter((r) => r.stars === s).length }));
 ---
 <div class="widget">
+  <FakeNote />
   <div class="top">
     <div class="name">
       <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.500 0 6.700 1.200 9.200 3.600l6.800-6.800C35.900 2.400 30.500 0 24 0 14.600 0 6.500 5.400 2.600 13.200l7.900 6.200C12.400 13.700 17.700 9.500 24 9.500Z"/><path fill="#4285F4" d="M46.500 24.500c0-1.600-.2-3.100-.4-4.500H24v9h12.700c-.6 3-2.300 5.500-4.800 7.200l7.700 6c4.500-4.200 6.900-10.300 6.900-17.700Z"/><path fill="#FBBC05" d="M10.500 28.600a14.500 14.500 0 0 1 0-9.200l-7.900-6.200a24 24 0 0 0 0 21.600Z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.700-6c-2.200 1.400-4.900 2.300-8.200 2.300-6.300 0-11.600-4.200-13.500-9.900l-7.900 6.200C6.500 42.600 14.600 48 24 48Z"/></svg>
@@ -23,10 +25,7 @@ const counts = [5, 4, 3, 2, 1].map((s) => ({ s, c: t.reviews.filter((r) => r.sta
     </div>
   </div>
   <div class="list">{t.reviews.slice(0, limit).map((r, i) => <ReviewCard r={r} t={t} index={i} />)}</div>
-  <div class="foot">
-    {limit && <a class="btn dark" href={href(t.id, 'reviews')}>Read all {n} reviews</a>}
-    {site.demo && <p class="demo-note">Mock widget with made-up sample reviews. Not connected to Google.</p>}
-  </div>
+  {limit && <div class="foot"><a class="btn dark" href={href(t.id, 'reviews')}>Read all {n} reviews</a></div>}
 </div>
 <style>
   .widget { display: grid; gap: 22px; }

@@ -7,6 +7,7 @@ import Base from '../../../layouts/Base.astro';
 import PageHead from '../../../components/PageHead.astro';
 import Photo from '../../../components/Photo.astro';
 import ReviewCard from '../../../components/ReviewCard.astro';
+import FakeNote from '../../../components/FakeNote.astro';
 import CtaBand from '../../../components/CtaBand.astro';
 export function getStaticPaths() { return trades.flatMap((t) => townIds.map((id) => ({ params: { trade: t.id, town: id }, props: { t, id } }))); }
 interface Props { t: Trade; id: TownId }
@@ -26,11 +27,12 @@ const What = t.kind[0]!.toUpperCase() + t.kind.slice(1);
       <dl><dt>County</dt><dd>{w.county}</dd><dt>From our shop</dt><dd>{w.miles ? `About ${w.miles} miles` : 'We are already here'}</dd></dl>
       <h3>Popular here</h3><ul class="links">{t.services.map((s) => <li><a href={href(t.id, `services#${s.id}`)}>{s.name}</a></li>)}</ul></div>
   </div></section>
-  <section class="band on-mist"><div class="head split"><h2>Recent reviews</h2><a class="more" href={href(t.id, 'reviews')}>All reviews</a></div><div class="two">{reviews.map((r, i) => <ReviewCard r={r} t={t} index={i} />)}</div></section>
+  <section class="band on-mist"><div class="head split"><h2>Recent reviews</h2><a class="more" href={href(t.id, 'reviews')}>All reviews</a></div><div class="note"><FakeNote /></div><div class="two">{reviews.map((r, i) => <ReviewCard r={r} t={t} index={i} />)}</div></section>
   <section class="band tight"><h2 class="near">Also nearby</h2><ul class="links">{nearby.map((x) => <li><a href={href(t.id, `areas/${x}`)}>{towns[x].name}</a></li>)}<li><a href={href(t.id, 'areas')}>All towns</a></li></ul></section>
   <CtaBand t={t} title={`Planning something in ${w.name}?`} />
 </Base>
 <style>
+  .note { margin-bottom: 18px; }
   .cols { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(28px, 5vw, 76px); align-items: center; } .cols > div { display: grid; gap: 16px; }
   figure :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); } figcaption { padding-top: 8px; font-size: .94rem; }
   dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 24px; } dt { color: var(--silver-ink); } dd { font-weight: 640; }

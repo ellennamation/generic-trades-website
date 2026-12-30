@@ -1,5 +1,5 @@
 ---
-import { site } from '../../data/site.ts';
+import FakeNote from '../../components/FakeNote.astro';
 import { tradePaths } from '../../data/trades/index.ts';
 import type { Trade } from '../../data/types.ts';
 import { href } from '../../lib/links.ts';
@@ -18,10 +18,11 @@ const review = t.reviews.find((r) => r.service === 'commercial');
     <div><h2>Who we work with</h2><dl>{c.clients.map((x) => <div><dt>{x.name}</dt><dd>{x.text}</dd></div>)}</dl></div>
     <aside class="on-mist"><h2>With every job</h2><ul class="ticks">{c.includes.map((x) => <li>{x}</li>)}</ul></aside>
   </div></section>
-  {review && <section class="band on-black"><figure><blockquote>{review.text}</blockquote><figcaption class="quiet">{review.name}{site.demo && ', sample review'}</figcaption></figure></section>}
+  {review && <section class="band on-black"><figure><blockquote>{review.text}</blockquote><figcaption class="quiet">{review.name}</figcaption><div class="note"><FakeNote one /></div></figure></section>}
   <CtaBand t={t} title="Send us the building" text="Square footage, photos and your deadline are enough to start." service="commercial" />
 </Base>
 <style>
+  .note { max-width: 640px; margin-top: 22px; }
   .cols { display: grid; grid-template-columns: 1.6fr 1fr; gap: clamp(32px, 5vw, 76px); align-items: start; } h2 { margin-bottom: 18px; }
   dl > div { display: grid; grid-template-columns: 1fr 1.7fr; gap: 6px 28px; padding: 19px 0; border-bottom: 1px solid var(--silver); } dt { font-weight: 700; font-size: 1.15rem; line-height: 1.35; }
   aside { padding: 30px; border-radius: var(--radius); } aside h2 { font-size: 1.45rem; }

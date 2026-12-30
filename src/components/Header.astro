@@ -23,7 +23,7 @@ const here = path.split('/')[0];
   </div>
 </header>
 <style>
-  header { position: sticky; top: 0; z-index: 20; background: var(--black); color: #fff; padding-inline: var(--gutter); border-bottom: 3px solid var(--gold); }
+  header { background: var(--black); color: #fff; padding-inline: var(--gutter); border-bottom: 3px solid var(--gold); }
   .row { max-width: var(--wide); margin-inline: auto; min-height: 76px; display: flex; align-items: center; gap: 14px 22px; }
   nav { flex: 1; display: flex; align-items: center; justify-content: flex-end; gap: 18px; }
   nav ul { display: flex; gap: 2px; }
@@ -41,12 +41,13 @@ const here = path.split('/')[0];
     .bars { width: 18px; height: 12px; border-block: 2px solid; position: relative; }
     .bars::after { content: ''; position: absolute; left: 0; right: 0; top: 3px; height: 2px; background: currentColor; }
     .cta { order: 2; }
-    nav { display: none; order: 4; grid-column: 1 / -1; max-height: calc(100dvh - 160px); overflow-y: auto; }
+    nav { display: none; order: 4; grid-column: 1 / -1; max-height: calc(100dvh - var(--top)); overflow-y: auto; }
     nav.open { display: block; }
     nav ul { display: grid; }
     nav a { min-height: 50px; font-size: 1.1rem; border-top: 1px solid var(--line-dark); border-radius: 0; }
     nav .phone { display: flex; }
   }
+  @media (max-width: 760px), (max-height: 560px) { nav { max-height: none; } } /* the header scrolls with the page here */
   /* the fixed bar at the bottom carries the quote button from here down */
   @media (max-width: 760px) { .cta { display: none; } .row { grid-template-columns: 1fr auto; padding-block: 10px; min-height: 68px; } }
   @media (max-width: 480px) { .row { column-gap: 10px; } .menu { gap: 8px; padding-inline: 11px; } }
