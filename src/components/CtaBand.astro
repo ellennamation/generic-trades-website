@@ -1,6 +1,6 @@
 ---
 import type { Trade } from '../data/types.ts';
-import { href, tel } from '../lib/links.ts';
+import { callHref, href } from '../lib/links.ts';
 import Crane from './Crane.astro';
 interface Props { t: Trade; title?: string; text?: string; service?: string }
 const { t, title = 'Ready for a number you can plan around?', text = 'Tell us about the project and add a few photos. The quote is free and in writing.', service } = Astro.props;
@@ -11,7 +11,7 @@ const { t, title = 'Ready for a number you can plan around?', text = 'Tell us ab
     <p class="lead">{text}</p>
     <div class="btns">
       <a class="btn dark" href={href(t.id, service ? `quote?service=${service}` : 'quote')}>Request a quote</a>
-      <a class="btn line" href={tel(t.phone)}>Call {t.phone}</a>
+      <a class="btn line" href={callHref(t)}>Call {t.phone}</a>
     </div>
   </div>
   <div class="flock" aria-hidden="true">

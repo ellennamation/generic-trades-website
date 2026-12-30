@@ -5,7 +5,7 @@ export const roofer: Trade = {
   switchLabel: 'Roofer',
   division: 'Roofing',
   kind: 'roofer',
-  phone: '(402) 555-0163',
+  phone: '(402) XXX-XXXX',
   email: 'hello@craneandcottonwoodroofing.example',
   since: 2006,
   metaDescription: 'Roof replacement, repair and storm damage help in Lincoln, Nebraska. Check your roof, get a ballpark price and request a free quote.',
@@ -109,7 +109,7 @@ export const roofer: Trade = {
   quote: {
     lead: 'Tell us what is going on up there. We will set up a free inspection and send you photos of what we find.',
     extras: [
-      { id: 'leak', label: 'Is water coming in now?', options: ['No', 'Yes', 'Not sure'], alert: { on: 'Yes', text: 'Please call us instead of waiting on the form: (402) 555-0163. Put a bucket under the drip and move anything you can.' } },
+      { id: 'leak', label: 'Is water coming in now?', options: ['No', 'Yes', 'Not sure'], alert: { on: 'Yes', text: 'Please call us instead of waiting on the form: (402) XXX-XXXX. Put a bucket under the drip and move anything you can.' } },
       { id: 'claim', label: 'Is this an insurance claim?', options: ['No', 'Yes, already filed', 'Maybe, I need advice'] },
       { id: 'age', label: 'How old is the roof?', options: ['Under 10 years', '10 to 20 years', 'Over 20 years', 'Not sure'] },
     ],

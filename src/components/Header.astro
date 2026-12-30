@@ -1,6 +1,6 @@
 ---
 import type { Trade } from '../data/types.ts';
-import { href, tel } from '../lib/links.ts';
+import { callHref, href } from '../lib/links.ts';
 import Logo from './Logo.astro';
 interface Props { t: Trade; path: string }
 const { t, path } = Astro.props;
@@ -17,7 +17,7 @@ const here = path.split('/')[0];
     <button class="menu" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars"></span><span class="word">Menu</span></button>
     <nav id="site-nav" aria-label="Main">
       <ul>{links.map(([p, label]) => <li><a href={href(t.id, p)} aria-current={here === p ? 'page' : undefined}>{label}</a></li>)}</ul>
-      <a class="phone" href={tel(t.phone)}>{t.phone}</a>
+      <a class="phone" href={callHref(t)}>{t.phone}</a>
     </nav>
     <a class="btn cta" href={href(t.id, 'quote')}>Request a quote</a>
   </div>

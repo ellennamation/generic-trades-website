@@ -2,7 +2,7 @@
 import type { ExtraField, Trade } from '../data/types.ts';
 import { site } from '../data/site.ts';
 import { towns, townIds } from '../data/towns.ts';
-import { href, tel } from '../lib/links.ts';
+import { callHref, href } from '../lib/links.ts';
 import Field from './Field.astro';
 interface Props { t: Trade }
 const { t } = Astro.props;
@@ -71,7 +71,7 @@ const radios: ExtraField[] = [
   <p class="lead">We usually reply within one business day to set up a visit.</p>
   <dl id="done-list"></dl>
   {site.demo && <p class="small quiet">Sample site: this request stayed in your browser and was not sent.</p>}
-  <div class="btns"><a class="btn" href={href(t.id, 'gallery')}>Look through our work</a><a class="btn line" href={tel(t.phone)}>Call {t.phone}</a></div>
+  <div class="btns"><a class="btn" href={href(t.id, 'gallery')}>Look through our work</a><a class="btn line" href={callHref(t)}>Call {t.phone}</a></div>
 </div>
 
 <style>

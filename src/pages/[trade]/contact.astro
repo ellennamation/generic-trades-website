@@ -3,7 +3,7 @@ import { tradePaths } from '../../data/trades/index.ts';
 import type { Trade } from '../../data/types.ts';
 import { site } from '../../data/site.ts';
 import { towns, townIds } from '../../data/towns.ts';
-import { href, tel } from '../../lib/links.ts';
+import { callHref, href } from '../../lib/links.ts';
 import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
 import Field from '../../components/Field.astro';
@@ -12,7 +12,7 @@ interface Props { t: Trade }
 const { t } = Astro.props;
 ---
 <Base t={t} title="Contact" path="contact">
-  <PageHead title="Get in touch" lead="Call, email or send a note. For project pricing, the quote form gets you an answer faster."><div class="btns"><a class="btn" href={href(t.id, 'quote')}>Request a quote</a><a class="btn line" href={tel(t.phone)}>Call {t.phone}</a></div></PageHead>
+  <PageHead title="Get in touch" lead="Call, email or send a note. For project pricing, the quote form gets you an answer faster."><div class="btns"><a class="btn" href={href(t.id, 'quote')}>Request a quote</a><a class="btn line" href={callHref(t)}>Call {t.phone}</a></div></PageHead>
   <section class="band"><div class="cols">
     <form id="contact-form" method="post" data-demo={String(site.demo)} data-endpoint={site.formEndpoint}>
       <h2>Send a message</h2>
@@ -28,7 +28,7 @@ const { t } = Astro.props;
     </form>
     <div id="contact-done" class="on-gold thanks" tabindex="-1" hidden><h2>Message received</h2><p>Thanks for writing. We usually reply within one business day.</p></div>
     <div class="info">
-      <div><h2>Reach us</h2><p class="big"><a href={tel(t.phone)}>{t.phone}</a></p><p class="wrap"><a href={`mailto:${t.email}`}>{t.email}</a></p><p>{site.city}<br />Visits to the shop by appointment</p></div>
+      <div><h2>Reach us</h2><p class="big"><a href={callHref(t)}>{t.phone}</a></p><p class="wrap"><a href={`mailto:${t.email}`}>{t.email}</a></p><p>{site.city}<br />Visits to the shop by appointment</p></div>
       <div><h2>Hours</h2><dl>{site.hours.map(([d, h]) => <><dt>{d}</dt><dd>{h}</dd></>)}</dl></div>
       <div><h2>Service area</h2><p>{townIds.map((id, i) => <>{i > 0 && ', '}<a href={href(t.id, `areas/${id}`)}>{towns[id].name}</a></>)} and nearby.</p></div>
     </div>

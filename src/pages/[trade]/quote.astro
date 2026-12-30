@@ -2,7 +2,7 @@
 import { site } from '../../data/site.ts';
 import { tradePaths } from '../../data/trades/index.ts';
 import type { Trade } from '../../data/types.ts';
-import { href, tel } from '../../lib/links.ts';
+import { callHref, href } from '../../lib/links.ts';
 import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
 import QuoteForm from '../../components/QuoteForm.astro';
@@ -18,7 +18,7 @@ const r = t.reviews[0]!;
     <div><QuoteForm t={t} /></div>
     <aside>
       <div class="next on-mist"><h2>What happens next</h2><ol>{t.process.slice(1).map((p) => <li><b>{p.title}</b><p>{p.text}</p></li>)}</ol></div>
-      <div class="call on-black"><p>Rather talk?</p><a href={tel(t.phone)}>{t.phone}</a><p class="quiet">Monday to Friday, 7:30 am to 5:30 pm</p></div>
+      <div class="call on-black"><p>Rather talk?</p><a href={callHref(t)}>{t.phone}</a><p class="quiet">Monday to Friday, 7:30 am to 5:30 pm</p></div>
       <figure><Stars n={r.stars} /><blockquote>{r.text}</blockquote><figcaption class="quiet">{r.name}{site.demo && ', sample review'}</figcaption></figure>
       <a class="more" href={href(t.id, 'estimate')}>Only want a rough price? Try the estimator</a>
     </aside>

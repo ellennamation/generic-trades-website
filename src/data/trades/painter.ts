@@ -5,7 +5,7 @@ export const painter: Trade = {
   switchLabel: 'Painter',
   division: 'Painting',
   kind: 'painter',
-  phone: '(402) 555-0142',
+  phone: '(402) XXX-XXXX',
   email: 'hello@craneandcottonwoodpainting.example',
   since: 2009,
   metaDescription: 'Interior, exterior and cabinet painting in Lincoln, Nebraska. See recent work, get a ballpark price and request a free quote.',

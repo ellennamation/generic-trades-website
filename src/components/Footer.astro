@@ -2,7 +2,7 @@
 import type { Trade } from '../data/types.ts';
 import { site } from '../data/site.ts';
 import { towns, townIds } from '../data/towns.ts';
-import { href, tel } from '../lib/links.ts';
+import { callHref, href } from '../lib/links.ts';
 import Logo from './Logo.astro';
 interface Props { t: Trade }
 const { t } = Astro.props;
@@ -11,7 +11,7 @@ const { t } = Astro.props;
   <div class="cols">
     <div class="who">
       <Logo division={t.division} link={href(t.id)} />
-      <p><a href={tel(t.phone)}>{t.phone}</a><br /><a href={`mailto:${t.email}`}>{t.email}</a><br />{site.city}</p>
+      <p><a href={callHref(t)}>{t.phone}</a><br /><a href={`mailto:${t.email}`}>{t.email}</a><br />{site.city}</p>
       <a class="btn" href={href(t.id, 'quote')}>Request a quote</a>
     </div>
     <nav aria-label="Services"><h2>Services</h2><ul>{t.services.map((s) => <li><a href={href(t.id, `services#${s.id}`)}>{s.name}</a></li>)}</ul></nav>
@@ -27,7 +27,7 @@ const { t } = Astro.props;
   </div>
 </footer>
 <div class="bar" aria-label="Quick contact" role="region">
-  <a class="btn line" href={tel(t.phone)}>Call</a>
+  <a class="btn line" href={callHref(t)}>Call</a>
   <a class="btn" href={href(t.id, 'quote')}>Request a quote</a>
 </div>
 <style>

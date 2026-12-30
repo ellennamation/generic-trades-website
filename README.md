@@ -4,7 +4,7 @@ Three sample websites for one fictional company in Lincoln, Nebraska: a painter,
 
 **See it live:** https://ellennamation.github.io/generic-trades-website/
 
-**Nothing here is a real business.** The company, people, prices, projects and reviews are made up. The Google Reviews panel is a mock-up, the phone numbers are reserved fictional ones, and the forms do not send anything.
+**Nothing here is a real business.** The company, people, prices, projects and reviews are made up. The Google Reviews panel is a mock-up, the phone number is a placeholder, and the forms do not send anything.
 
 ## What is in it
 

@@ -1,6 +1,6 @@
 ---
 import { roofer as t } from '../../data/trades/roofer.ts';
-import { href, tel } from '../../lib/links.ts';
+import { callHref, href } from '../../lib/links.ts';
 import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
 import Checklist from '../../components/Checklist.astro';
@@ -30,7 +30,7 @@ const steps = [
 ---
 <Base t={t} title="Storm damage" path="storm-damage">
   <PageHead title="Did the last storm hurt your roof?" lead="Hail damage is easy to miss from the driveway. Start with this quick check, then decide." photo="storm-road">
-    <div class="btns"><a class="btn" href={href(t.id, 'quote?service=storm')}>Request a free inspection</a><a class="btn line" href={tel(t.phone)}>Leaking now? Call {t.phone}</a></div>
+    <div class="btns"><a class="btn" href={href(t.id, 'quote?service=storm')}>Request a free inspection</a><a class="btn line" href={callHref(t)}>Leaking now? Call {t.phone}</a></div>
   </PageHead>
   <section class="band"><div class="head"><h2>Check from the ground</h2></div>
     <Checklist trade="roofer" service="storm" legend="What have you noticed?" items={items} verdicts={verdicts} noteStart="Storm check:" cta="Request a free inspection" />

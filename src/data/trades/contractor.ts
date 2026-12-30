@@ -5,7 +5,7 @@ export const contractor: Trade = {
   switchLabel: 'General contractor',
   division: 'Builders',
   kind: 'general contractor',
-  phone: '(402) 555-0187',
+  phone: '(402) XXX-XXXX',
   email: 'hello@craneandcottonwoodbuilders.example',
   since: 2004,
   metaDescription: 'Kitchens, baths, basements and additions in Lincoln, Nebraska. See projects, plan a timeline, get a ballpark price and request a free quote.',
