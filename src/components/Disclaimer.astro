@@ -1,0 +1,14 @@
+---
+/** Strip at the very top saying this is a sample. Shown only while site.demo is true. */
+import { site } from '../data/site.ts';
+---
+{site.demo && (
+  <aside aria-label="About this sample">
+    <p><b>Portfolio sample.</b> {site.brand} is a fictional company. Its reviews, prices and projects are made up.</p>
+  </aside>
+)}
+<style>
+  aside { background: var(--black); color: var(--silver); padding: 9px var(--gutter); border-bottom: 2px solid var(--gold); text-align: center; }
+  p { max-width: none; margin: 0; font-size: .9rem; line-height: 1.4; text-wrap: balance; }
+  b { color: var(--gold); font-weight: 700; }
+</style>

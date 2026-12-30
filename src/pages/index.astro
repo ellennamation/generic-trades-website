@@ -9,7 +9,7 @@ import Photo from '../components/Photo.astro';
   <section class="pick3 on-black">
     <div class="intro"><h1>One website, three trades</h1><p class="lead">A sample site for a made-up company in Lincoln, Nebraska. Pick a trade here, or use the switch at the top of any page.</p></div>
     <ul>{trades.map((t) => <li><a href={href(t.id)}><Photo id={t.hero.photo} sizes="(max-width: 860px) 100vw, 34vw" eager max={1100} style={`object-position:${t.hero.focus}`} /><span><b>{t.switchLabel}</b><span>{t.services.slice(0, 3).map((s) => s.name).join(', ')}</span></span></a></li>)}</ul>
-    {site.demo && <p class="small quiet">Fictional company. Reviews, prices, people and projects are made up. Photos are stock from Unsplash.</p>}
+    {site.demo && <p class="small quiet">Photos are stock from Unsplash.</p>}
   </section>
 </Base>
 <style>

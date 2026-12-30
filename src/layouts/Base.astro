@@ -3,6 +3,7 @@ import '@fontsource-variable/archivo/wdth.css';
 import '../styles/global.css';
 import { site } from '../data/site.ts';
 import type { Trade } from '../data/types.ts';
+import Disclaimer from '../components/Disclaimer.astro';
 import Switcher from '../components/Switcher.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -26,6 +27,7 @@ const full = t ? `${title} | ${site.brand} ${t.division}` : title;
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
+    <Disclaimer />
     <Switcher current={t?.id} path={path} />
     {t && <Header t={t} path={path} />}
     <main id="main"><slot /></main>

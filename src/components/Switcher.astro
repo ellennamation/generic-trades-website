@@ -1,8 +1,8 @@
 ---
 /** Bar at the very top that moves between the three trades, keeping the same page when it exists. */
-import { trades, sharedPages, tradeById } from '../data/trades/index.ts';
+import { trades, sharedPages } from '../data/trades/index.ts';
 import type { TradeId } from '../data/types.ts';
-import { href, tel } from '../lib/links.ts';
+import { href } from '../lib/links.ts';
 interface Props { current?: TradeId; path?: string }
 const { current, path = '' } = Astro.props;
 const keep = sharedPages.includes(path.split('/')[0] ?? '') ? path : '';
@@ -10,7 +10,6 @@ const index = trades.findIndex((t) => t.id === current);
 ---
 <nav class="switch" aria-label="Switch trade">
   <div>
-    <span class="label">Sample sites</span>
     <ul style={`--i:${index};--n:${trades.length}`} class:list={{ none: index < 0 }}>
       {trades.map((t) => (
         <li><a href={href(t.id, keep)} aria-current={t.id === current ? 'true' : undefined}>
@@ -18,26 +17,21 @@ const index = trades.findIndex((t) => t.id === current);
         </a></li>
       ))}
     </ul>
-    {current && <a class="phone" href={tel(tradeById[current].phone)}>Call {tradeById[current].phone}</a>}
   </div>
 </nav>
 <style>
   .switch { background: var(--mist); color: var(--black); padding: 8px var(--gutter); border-bottom: 1px solid var(--silver); }
-  .switch > div { max-width: var(--wide); margin-inline: auto; display: grid; grid-template-columns: 1fr minmax(0, 560px) 1fr; align-items: center; gap: 16px; }
-  .label { font-size: .92rem; font-weight: 600; color: var(--silver-ink); }
-  ul { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-column: 2; padding: 4px; background: var(--black); border-radius: 999px; }
+  .switch > div { max-width: 560px; margin-inline: auto; }
+  ul { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); padding: 4px; background: var(--black); border-radius: 999px; }
   ul::before { content: ''; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n)); transform: translateX(calc(100% * var(--i))); background: var(--gold); border-radius: 999px; transition: transform .3s cubic-bezier(.3, .8, .3, 1); }
   ul.none::before { display: none; }
-  .phone { justify-self: end; font-weight: 680; text-decoration: none; min-height: 40px; display: flex; align-items: center; white-space: nowrap; } .phone:hover { text-decoration: underline; }
   li a { position: relative; display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 6px 10px; color: #fff; font-weight: 640; font-size: .98rem; line-height: 1.1; text-decoration: none; text-align: center; border-radius: 999px; transition: color .2s; }
   li a:hover { color: var(--gold-hot); }
   li a[aria-current] { color: var(--black); }
   .short { display: none; }
   @media (max-width: 640px) {
-    .switch > div { grid-template-columns: 1fr; } ul { grid-column: 1; }
-    .label, .phone { display: none; }
     .long { display: none; } .short { display: inline; }
-    li a { min-height: 44px; }
+    li a { min-height: 44px; padding-inline: 4px; }
   }
 </style>
 <script>
