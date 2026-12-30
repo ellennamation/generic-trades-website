@@ -40,8 +40,8 @@ const full = t ? `${title} | ${site.brand} ${t.division}` : title;
   .skip:focus { top: 12px; }
   /* Everything at the top stays put while you scroll. */
   .top { position: sticky; top: 0; z-index: 20; }
-  /* Phones and short screens: keep only the disclaimer and switch, and let the logo row scroll away. */
-  @media (max-width: 760px), (max-height: 560px) {
+  /* Very short screens (a phone on its side): keep only the disclaimer and switch, and let the logo row scroll away. */
+  @media (max-height: 560px) {
     .top { display: contents; }
     .pin { position: sticky; top: 0; z-index: 20; }
   }

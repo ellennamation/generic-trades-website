@@ -29,6 +29,7 @@ const index = trades.findIndex((t) => t.id === current);
   li a:hover { color: var(--gold-hot); }
   li a[aria-current] { color: var(--black); }
   .short { display: none; }
+  @media (max-width: 760px) { .switch { padding-block: 5px; } }
   @media (max-width: 640px) {
     .long { display: none; } .short { display: inline; }
     li a { min-height: 44px; padding-inline: 4px; }

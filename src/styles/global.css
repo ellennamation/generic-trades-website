@@ -114,12 +114,12 @@ textarea.input { min-height: 130px; resize: vertical; }
 .demo-note { font-size: 0.86rem; color: var(--silver-ink); }
 
 @media (max-width: 760px) {
-  html { --top: 118px; }
+  html { --top: 176px; }
   .head.split { grid-template-columns: 1fr; align-items: start; }
   body { padding-bottom: 68px; } /* room for the fixed quote bar */
 }
-@media (min-width: 761px) and (max-height: 560px) { html { --top: 104px; } }
-@media (max-width: 360px) { html { --top: 134px; } }
+@media (max-width: 360px) { html { --top: 193px; } }
+@media (max-height: 560px) { html { --top: 118px; } }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 }
