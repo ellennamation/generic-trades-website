@@ -2,6 +2,8 @@
 
 Three sample websites for one fictional company in Lincoln, Nebraska: a painter, a roofer and a general contractor. They share one black, gold and silver design. A switch at the top of every page moves between them.
 
+**See it live:** https://trades.ellennamation.com
+
 **Nothing here is a real business.** The company, people, prices, projects and reviews are made up. The Google Reviews panel is a mock-up, the phone number is a placeholder, and the forms do not send anything.
 
 ## What is in it
